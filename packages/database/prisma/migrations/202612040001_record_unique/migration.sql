@@ -1,0 +1,1 @@
+ALTER TABLE record_operations ADD CONSTRAINT record_operations_node_run_id_workspace_id_key UNIQUE(node_run_id,workspace_id);

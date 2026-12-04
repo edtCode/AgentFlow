@@ -1,0 +1,50 @@
+{
+  "name": "Basic data automation",
+  "schemaVersion": 1,
+  "nodes": [
+    { "id": "start", "type": "manual_trigger", "config": {} },
+    {
+      "id": "fetch",
+      "type": "http_request",
+      "config": {
+        "url": "https://mock.agentflow.example/data",
+        "method": "GET"
+      }
+    },
+    {
+      "id": "map",
+      "type": "json_transform",
+      "config": {
+        "mappings": {
+          "postId": "$.id",
+          "title": { "path": "$.title", "op": "upper" }
+        }
+      }
+    },
+    {
+      "id": "check",
+      "type": "condition",
+      "config": { "condition": { "op": "exists", "path": "$.postId" } }
+    },
+    {
+      "id": "save",
+      "type": "database_operation",
+      "config": {
+        "operation": "upsert",
+        "key": "{{trigger.input.recordKey}}",
+        "value": "{{nodes.map.output}}"
+      }
+    }
+  ],
+  "edges": [
+    { "source": "start", "target": "fetch" },
+    { "source": "fetch", "target": "map" },
+    { "source": "map", "target": "check" },
+    { "source": "check", "target": "save", "sourcePort": "true" }
+  ],
+  "settings": {
+    "maxConcurrency": 5,
+    "timeoutMs": 60000,
+    "failurePolicy": "fail_fast"
+  }
+}

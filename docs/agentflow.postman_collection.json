@@ -1,0 +1,1481 @@
+{
+  "info": {
+    "name": "AgentFlow Part 1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "email", "value": "" },
+    { "key": "password", "value": "" },
+    { "key": "workspaceId", "value": "" },
+    { "key": "workflowId", "value": "" },
+    { "key": "version", "value": "" },
+    { "key": "runId", "value": "" },
+    { "key": "nodeId", "value": "" },
+    { "key": "triggerId", "value": "" },
+    { "key": "webhookId", "value": "" },
+    { "key": "webhookKey", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "type", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "POST /api/v1/auth/register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "noauth" },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "register"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/auth/login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "noauth" },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "login"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/auth/refresh",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "noauth" },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/refresh",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "refresh"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/auth/logout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/logout",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "logout"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/auth/me",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/me",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "me"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman workspace\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /api/v1/workspaces/{workspaceId}",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated workspace\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/members",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "members"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"role\": \"MEMBER\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/members",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "members"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /api/v1/workspaces/{workspaceId}/members/{userId}",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "members",
+            "{{userId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"VIEWER\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/v1/workspaces/{workspaceId}/members/{userId}",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "members",
+            "{{userId}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/workflows",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/workflows",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "workflows"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Conditional workflow\",\n  \"schemaVersion\": 1,\n  \"nodes\": [\n    {\n      \"id\": \"start\",\n      \"type\": \"manual_trigger\",\n      \"config\": {}\n    },\n    {\n      \"id\": \"check\",\n      \"type\": \"condition\",\n      \"config\": {\n        \"condition\": {\n          \"op\": \"eq\",\n          \"path\": \"$.enabled\",\n          \"value\": true\n        }\n      }\n    },\n    {\n      \"id\": \"yes\",\n      \"type\": \"json_transform\",\n      \"config\": {\n        \"mappings\": {\n          \"branch\": \"approved\"\n        }\n      }\n    },\n    {\n      \"id\": \"no\",\n      \"type\": \"json_transform\",\n      \"config\": {\n        \"mappings\": {\n          \"branch\": \"declined\"\n        }\n      }\n    },\n    {\n      \"id\": \"join\",\n      \"type\": \"merge\",\n      \"config\": {\n        \"policy\": \"ALL_ACTIVE_SUCCESS\",\n        \"mode\": \"array\"\n      }\n    },\n    {\n      \"id\": \"save\",\n      \"type\": \"database_operation\",\n      \"config\": {\n        \"operation\": \"upsert\",\n        \"key\": \"{{trigger.input.recordKey}}\",\n        \"value\": \"{{nodes.join.output}}\"\n      }\n    }\n  ],\n  \"edges\": [\n    {\n      \"source\": \"start\",\n      \"target\": \"check\"\n    },\n    {\n      \"source\": \"check\",\n      \"target\": \"yes\",\n      \"sourcePort\": \"true\"\n    },\n    {\n      \"source\": \"check\",\n      \"target\": \"no\",\n      \"sourcePort\": \"false\"\n    },\n    {\n      \"source\": \"yes\",\n      \"target\": \"join\"\n    },\n    {\n      \"source\": \"no\",\n      \"target\": \"join\"\n    },\n    {\n      \"source\": \"join\",\n      \"target\": \"save\"\n    }\n  ]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/workflows",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/workflows",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "workflows"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workflows/{workflowId}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/v1/workflows/{workflowId}",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Conditional workflow\",\n  \"schemaVersion\": 1,\n  \"nodes\": [\n    {\n      \"id\": \"start\",\n      \"type\": \"manual_trigger\",\n      \"config\": {}\n    },\n    {\n      \"id\": \"check\",\n      \"type\": \"condition\",\n      \"config\": {\n        \"condition\": {\n          \"op\": \"eq\",\n          \"path\": \"$.enabled\",\n          \"value\": true\n        }\n      }\n    },\n    {\n      \"id\": \"yes\",\n      \"type\": \"json_transform\",\n      \"config\": {\n        \"mappings\": {\n          \"branch\": \"approved\"\n        }\n      }\n    },\n    {\n      \"id\": \"no\",\n      \"type\": \"json_transform\",\n      \"config\": {\n        \"mappings\": {\n          \"branch\": \"declined\"\n        }\n      }\n    },\n    {\n      \"id\": \"join\",\n      \"type\": \"merge\",\n      \"config\": {\n        \"policy\": \"ALL_ACTIVE_SUCCESS\",\n        \"mode\": \"array\"\n      }\n    },\n    {\n      \"id\": \"save\",\n      \"type\": \"database_operation\",\n      \"config\": {\n        \"operation\": \"upsert\",\n        \"key\": \"{{trigger.input.recordKey}}\",\n        \"value\": \"{{nodes.join.output}}\"\n      }\n    }\n  ],\n  \"edges\": [\n    {\n      \"source\": \"start\",\n      \"target\": \"check\"\n    },\n    {\n      \"source\": \"check\",\n      \"target\": \"yes\",\n      \"sourcePort\": \"true\"\n    },\n    {\n      \"source\": \"check\",\n      \"target\": \"no\",\n      \"sourcePort\": \"false\"\n    },\n    {\n      \"source\": \"yes\",\n      \"target\": \"join\"\n    },\n    {\n      \"source\": \"no\",\n      \"target\": \"join\"\n    },\n    {\n      \"source\": \"join\",\n      \"target\": \"save\"\n    }\n  ]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/v1/workflows/{workflowId}",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workflows/{workflowId}/validate",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/validate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}", "validate"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workflows/{workflowId}/publish",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/publish",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}", "publish"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workflows/{workflowId}/versions",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/versions",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}", "versions"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workflows/{workflowId}/versions/{version}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/versions/{{version}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workflows",
+            "{{workflowId}}",
+            "versions",
+            "{{version}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workflows/{workflowId}/execute",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/execute",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}", "execute"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"input\": {\n    \"enabled\": true,\n    \"recordKey\": \"postman-record\"\n  }\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/runs",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/runs",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "runs"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workflows/{workflowId}/runs",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/runs",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}", "runs"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/runs/{runId}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/runs/{{runId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "runs", "{{runId}}"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/runs/{runId}/nodes",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/runs/{{runId}}/nodes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "runs", "{{runId}}", "nodes"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/runs/{runId}/events",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/runs/{{runId}}/events",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "runs", "{{runId}}", "events"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/runs/{runId}/nodes/{nodeId}/attempts",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/runs/{{runId}}/nodes/{{nodeId}}/attempts",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "runs",
+            "{{runId}}",
+            "nodes",
+            "{{nodeId}}",
+            "attempts"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/runs/{runId}/cancel",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/runs/{{runId}}/cancel",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "runs", "{{runId}}", "cancel"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/runs/{runId}/retry",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/runs/{{runId}}/retry",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "runs", "{{runId}}", "retry"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"acknowledgeSideEffects\": true\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workflows/{workflowId}/triggers",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/triggers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}", "triggers"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"webhook\",\n  \"config\": {}\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workflows/{workflowId}/triggers",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workflows/{{workflowId}}/triggers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workflows", "{{workflowId}}", "triggers"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /api/v1/triggers/{triggerId}",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/triggers/{{triggerId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "triggers", "{{triggerId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"enabled\": false\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/v1/triggers/{triggerId}",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/triggers/{{triggerId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "triggers", "{{triggerId}}"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/webhooks/{webhookId}",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-AgentFlow-Timestamp", "value": "{{webhookTimestamp}}" },
+          { "key": "X-AgentFlow-Event", "value": "{{webhookEvent}}" },
+          { "key": "X-AgentFlow-Signature", "value": "{{webhookSignature}}" }
+        ],
+        "auth": { "type": "noauth" },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/webhooks/{{webhookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "webhooks", "{{webhookId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": 42\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "Set webhookId and provision webhookKey with the administrator CLI. This request is signed over exact substituted raw bytes."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const crypto = require(\"crypto-js\");",
+              "const timestamp = String(Math.floor(Date.now() / 1000));",
+              "const eventId = pm.variables.replaceIn(\"{{$guid}}\");",
+              "const raw = pm.variables.replaceIn(pm.request.body.raw);",
+              "const signature = crypto.HmacSHA256(timestamp + \".\" + eventId + \".\" + raw, pm.collectionVariables.get(\"webhookKey\")).toString();",
+              "pm.variables.set(\"webhookTimestamp\", timestamp);",
+              "pm.variables.set(\"webhookEvent\", eventId);",
+              "pm.variables.set(\"webhookSignature\", signature);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/node-types",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/node-types",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "node-types"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/node-types/{type}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/node-types/{{type}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "node-types", "{{type}}"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /health/live",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "noauth" },
+        "url": {
+          "raw": "{{baseUrl}}/health/live",
+          "host": ["{{baseUrl}}"],
+          "path": ["health", "live"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /health/ready",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "noauth" },
+        "url": {
+          "raw": "{{baseUrl}}/health/ready",
+          "host": ["{{baseUrl}}"],
+          "path": ["health", "ready"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code !== 204) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

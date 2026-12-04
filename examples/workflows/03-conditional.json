@@ -1,0 +1,46 @@
+{
+  "name": "Conditional workflow",
+  "schemaVersion": 1,
+  "nodes": [
+    { "id": "start", "type": "manual_trigger", "config": {} },
+    {
+      "id": "check",
+      "type": "condition",
+      "config": {
+        "condition": { "op": "eq", "path": "$.enabled", "value": true }
+      }
+    },
+    {
+      "id": "yes",
+      "type": "json_transform",
+      "config": { "mappings": { "branch": "approved" } }
+    },
+    {
+      "id": "no",
+      "type": "json_transform",
+      "config": { "mappings": { "branch": "declined" } }
+    },
+    {
+      "id": "join",
+      "type": "merge",
+      "config": { "policy": "ALL_ACTIVE_SUCCESS", "mode": "array" }
+    },
+    {
+      "id": "save",
+      "type": "database_operation",
+      "config": {
+        "operation": "upsert",
+        "key": "{{trigger.input.recordKey}}",
+        "value": "{{nodes.join.output}}"
+      }
+    }
+  ],
+  "edges": [
+    { "source": "start", "target": "check" },
+    { "source": "check", "target": "yes", "sourcePort": "true" },
+    { "source": "check", "target": "no", "sourcePort": "false" },
+    { "source": "yes", "target": "join" },
+    { "source": "no", "target": "join" },
+    { "source": "join", "target": "save" }
+  ]
+}

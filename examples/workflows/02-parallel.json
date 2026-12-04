@@ -1,0 +1,45 @@
+{
+  "name": "Parallel data aggregation",
+  "schemaVersion": 1,
+  "nodes": [
+    { "id": "start", "type": "manual_trigger", "config": {} },
+    {
+      "id": "http_a",
+      "type": "http_request",
+      "config": { "url": "https://mock.agentflow.example/data?branch=a" }
+    },
+    {
+      "id": "http_b",
+      "type": "http_request",
+      "config": { "url": "https://mock.agentflow.example/data?branch=b" }
+    },
+    {
+      "id": "map",
+      "type": "json_transform",
+      "config": { "mappings": { "customer": "$.customerId" } }
+    },
+    {
+      "id": "join",
+      "type": "merge",
+      "config": { "policy": "ALL_SUCCESS", "mode": "object" }
+    },
+    {
+      "id": "save",
+      "type": "database_operation",
+      "config": {
+        "operation": "upsert",
+        "key": "{{trigger.input.recordKey}}",
+        "value": "{{nodes.join.output}}"
+      }
+    }
+  ],
+  "edges": [
+    { "source": "start", "target": "http_a" },
+    { "source": "start", "target": "http_b" },
+    { "source": "start", "target": "map" },
+    { "source": "http_a", "target": "join" },
+    { "source": "http_b", "target": "join" },
+    { "source": "map", "target": "join" },
+    { "source": "join", "target": "save" }
+  ]
+}

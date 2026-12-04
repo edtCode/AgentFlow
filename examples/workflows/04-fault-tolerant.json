@@ -1,0 +1,42 @@
+{
+  "name": "Fault-tolerant workflow",
+  "schemaVersion": 1,
+  "nodes": [
+    { "id": "start", "type": "manual_trigger", "config": {} },
+    {
+      "id": "http",
+      "type": "http_request",
+      "config": {
+        "url": "https://mock.agentflow.example/flaky",
+        "headers": { "X-Demo-Key": "{{trigger.input.recordKey}}" }
+      },
+      "retry": {
+        "maxAttempts": 5,
+        "initialDelayMs": 1000,
+        "multiplier": 2,
+        "maxDelayMs": 10000,
+        "jitter": 0
+      }
+    },
+    { "id": "delay", "type": "delay", "config": { "durationMs": 15000 } },
+    {
+      "id": "save",
+      "type": "database_operation",
+      "config": {
+        "operation": "upsert",
+        "key": "{{trigger.input.recordKey}}",
+        "value": "{{nodes.http.output}}"
+      }
+    }
+  ],
+  "edges": [
+    { "source": "start", "target": "http" },
+    { "source": "http", "target": "delay" },
+    { "source": "delay", "target": "save" }
+  ],
+  "settings": {
+    "maxConcurrency": 5,
+    "timeoutMs": 300000,
+    "failurePolicy": "fail_fast"
+  }
+}
