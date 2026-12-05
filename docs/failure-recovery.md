@@ -68,3 +68,12 @@ effects are never claimed to have been reversed.
 Clock assumptions: leases use database time for ownership. Local clocks compute
 retry/wake timestamps and deadline checks; deploy with synchronized clocks.
 Persistent timers do not depend on process uptime.
+
+## AI checkpoints and uncertain tools
+
+Agent state writes hold the workspace, run and node locks and verify a live
+owner/fence. Local writes commit with their tool result. For non-idempotent
+GitHub tool writes, an intent is committed before dispatch; an expired lease
+with no receipt requires reconciliation even when the agent can normally retry.
+Completed model decisions or final results are reused after a restart.
+Unreported provider dispatches retain their usage estimate.

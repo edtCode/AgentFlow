@@ -1,0 +1,93 @@
+{
+  "name": "AI GitHub Code Review Automation",
+  "schemaVersion": 1,
+  "settings": { "timeoutMs": 3600000 },
+  "nodes": [
+    { "id": "start", "type": "webhook_trigger" },
+    {
+      "id": "pr",
+      "type": "github",
+      "config": {
+        "mode": "mock",
+        "repository": "agentflow-fixtures/invoices",
+        "operation": "pull_request",
+        "pullNumber": "{{trigger.input.number}}"
+      }
+    },
+    {
+      "id": "files",
+      "type": "github",
+      "config": {
+        "mode": "mock",
+        "repository": "agentflow-fixtures/invoices",
+        "operation": "files",
+        "pullNumber": "{{trigger.input.number}}"
+      }
+    },
+    {
+      "id": "ci",
+      "type": "github",
+      "config": {
+        "mode": "mock",
+        "repository": "agentflow-fixtures/invoices",
+        "operation": "checks",
+        "pullNumber": "{{trigger.input.number}}"
+      }
+    },
+    {
+      "id": "review",
+      "type": "llm",
+      "config": {
+        "provider": "mock",
+        "model": "deterministic",
+        "prompt": "Write a code review based on the changed files and CI results.",
+        "mockResponse": "{\"review\":\"Please confirm the rounding boundary with an additional unit test.\"}",
+        "outputSchema": {
+          "type": "object",
+          "properties": { "review": { "type": "string" } },
+          "required": ["review"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "id": "action",
+      "type": "json_transform",
+      "config": {
+        "mappings": {
+          "repository": "agentflow-fixtures/invoices",
+          "number": "$.start.number",
+          "review": "$.review.data.review"
+        }
+      }
+    },
+    {
+      "id": "approve",
+      "type": "human_approval",
+      "config": { "label": "Approve the exact pull request review text" }
+    },
+    {
+      "id": "publish",
+      "type": "github",
+      "config": {
+        "mode": "mock",
+        "repository": "agentflow-fixtures/invoices",
+        "operation": "review",
+        "pullNumber": "{{nodes.approve.output.number}}",
+        "body": "{{nodes.approve.output.review}}"
+      }
+    }
+  ],
+  "edges": [
+    { "source": "start", "target": "pr" },
+    { "source": "start", "target": "files" },
+    { "source": "start", "target": "ci" },
+    { "source": "pr", "target": "review" },
+    { "source": "files", "target": "review" },
+    { "source": "ci", "target": "review" },
+    { "source": "review", "target": "action" },
+    { "source": "start", "target": "action" },
+    { "source": "action", "target": "approve" },
+    { "source": "approve", "target": "publish" }
+  ]
+}

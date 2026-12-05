@@ -28,6 +28,17 @@ async function main() {
       return;
     }
     const w = await tx.workspace.create({ data: { name: 'Development' } });
+    await tx.workflowRecord.create({
+      data: {
+        workspaceId: w.id,
+        key: 'ORD-1',
+        value: {
+          customer: 'synthetic',
+          shipping: 'express',
+          status: 'dispatched',
+        },
+      },
+    });
     await tx.$executeRaw`INSERT INTO workspace_members VALUES (${w.id}::uuid,${user.id}::uuid,'OWNER')`;
     for (const filename of readdirSync('examples/workflows')
       .filter((s) => s.endsWith('.json'))

@@ -17,9 +17,12 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm evaluate:ai
       - run: pnpm test:integration
-      - run: pnpm exec vitest run --coverage
+      - run: pnpm test:coverage
       - run: pnpm build
+      - run: pnpm docs:generate
+      - run: git diff --exit-code -- docs/openapi.json docs/agentflow.postman_collection.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

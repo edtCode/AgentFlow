@@ -78,3 +78,26 @@ tenant-aware retention policy before high-volume deployment.
 Capacity counters are derived under workspace locks rather than cached counters
 that can drift after a crash. Status-filtered capacity scans may need additional
 partial indexes and counters after workload profiling.
+
+## Part 2 storage and upgrade
+
+- `202612050001_credentials_usage`: workspace credential ciphertext, budget
+  policy and usage receipts; invocation and attempt are unique per node run.
+- `202612050002_knowledge`: pgvector, knowledge bases pinned to immutable
+  workflow versions, unique document hashes per base, vector chunks with
+  cascading document deletion and tenant-composite associations.
+- `202612050003_agents_approvals`: checkpoint identity, exact-action approvals
+  and one pending approval per logical node, plus the optional usage-to-agent FK.
+- `202612050004_observability`: run trace context and indexes for bounded
+  time-window metrics; no existing migration was edited.
+
+The Compose PostgreSQL image now has pgvector. Existing PostgreSQL 16
+deployments may install a compatible pgvector extension on the same server,
+or upgrade via a logical dump and restore into a **new** PostgreSQL 16 pgvector
+volume. The prior Alpine image and the pgvector image can differ in locale,
+collation and library versions. Prefer logical restore for that image change.
+Take and verify a backup; restore to a different database/Compose project and
+port, run `pnpm db:migrate` against the restored copy, verify data and run
+behavior, then switch `DATABASE_URL`. Keep the old volume and a rollback window;
+never use `docker compose down -v` for the upgrade. Creating `vector` requires
+the extension's server files and a migration role with extension privileges.

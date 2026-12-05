@@ -165,36 +165,47 @@ export function webhookHandler(engine: Engine): RequestHandler[] {
       } catch {
         throw new AppError(400, 'INVALID_JSON');
       }
-      const result = await transaction(async (tx) => {
-        const triggers = await tx.$queryRaw<
-          Trigger[]
-        >`SELECT * FROM triggers WHERE id=${id}::uuid AND kind='webhook' AND enabled`;
-        const t = triggers[0];
-        if (!t) throw new AppError(404, 'NOT_FOUND');
-        await tx.$queryRaw`SELECT id FROM workspaces WHERE id=${t.workspace_id}::uuid FOR UPDATE`;
-        const current =
-          await tx.$queryRaw`SELECT id FROM triggers WHERE id=${id}::uuid AND enabled FOR UPDATE`;
-        if (!Array.isArray(current) || !current.length)
-          throw new AppError(404, 'NOT_FOUND');
-        const fp = fingerprint(input);
-        const receipts = await tx.$queryRaw<
-          { fingerprint: string; run_id: string }[]
-        >`SELECT * FROM webhook_receipts WHERE trigger_id=${id}::uuid AND event_id=${eventId}`;
-        if (receipts[0]) {
-          if (receipts[0].fingerprint !== fp)
-            throw new AppError(409, 'WEBHOOK_EVENT_CONFLICT');
-          return { id: receipts[0].run_id, duplicate: true };
-        }
-        const run = await engine.startIn(
-          tx,
-          t.version_id,
-          input,
-          `webhook:${id}:${eventId}`,
-        );
-        await tx.$executeRaw`INSERT INTO webhook_receipts(trigger_id,event_id,fingerprint,run_id) VALUES (${id}::uuid,${eventId},${fp},${run.id}::uuid)`;
-        return run;
-      });
+      const result = await enqueueWebhook(engine, id, eventId, input);
       res.status(202).json(result);
     },
   ];
+}
+
+export async function enqueueWebhook(
+  engine: Engine,
+  id: string,
+  eventId: string,
+  input: Json,
+  authorize?: (workspaceId: string) => void,
+) {
+  return transaction(async (tx) => {
+    const triggers = await tx.$queryRaw<
+      Trigger[]
+    >`SELECT * FROM triggers WHERE id=${id}::uuid AND kind='webhook' AND enabled`;
+    const t = triggers[0];
+    if (!t) throw new AppError(404, 'NOT_FOUND');
+    await tx.$queryRaw`SELECT id FROM workspaces WHERE id=${t.workspace_id}::uuid FOR UPDATE`;
+    authorize?.(t.workspace_id);
+    const current =
+      await tx.$queryRaw`SELECT id FROM triggers WHERE id=${id}::uuid AND enabled FOR UPDATE`;
+    if (!Array.isArray(current) || !current.length)
+      throw new AppError(404, 'NOT_FOUND');
+    const fp = fingerprint(input);
+    const receipts = await tx.$queryRaw<
+      { fingerprint: string; run_id: string }[]
+    >`SELECT * FROM webhook_receipts WHERE trigger_id=${id}::uuid AND event_id=${eventId}`;
+    if (receipts[0]) {
+      if (receipts[0].fingerprint !== fp)
+        throw new AppError(409, 'WEBHOOK_EVENT_CONFLICT');
+      return { id: receipts[0].run_id, duplicate: true };
+    }
+    const run = await engine.startIn(
+      tx,
+      t.version_id,
+      input,
+      `webhook:${id}:${eventId}`,
+    );
+    await tx.$executeRaw`INSERT INTO webhook_receipts(trigger_id,event_id,fingerprint,run_id) VALUES (${id}::uuid,${eventId},${fp},${run.id}::uuid)`;
+    return run;
+  });
 }

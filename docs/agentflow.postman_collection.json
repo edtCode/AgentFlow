@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "AgentFlow Part 1",
+    "name": "AgentFlow Backend",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -18,7 +18,17 @@
     { "key": "webhookId", "value": "" },
     { "key": "webhookKey", "value": "" },
     { "key": "userId", "value": "" },
-    { "key": "type", "value": "" }
+    { "key": "type", "value": "" },
+    { "key": "baseId", "value": "" },
+    { "key": "documentId", "value": "" },
+    { "key": "ingestionVersionId", "value": "" },
+    { "key": "credentialId", "value": "" },
+    { "key": "providerToken", "value": "" },
+    { "key": "agentId", "value": "" },
+    { "key": "approvalId", "value": "" },
+    { "key": "approvalDigest", "value": "" },
+    { "key": "githubWebhookSecret", "value": "" },
+    { "key": "metricsToken", "value": "" }
   ],
   "item": [
     {
@@ -45,7 +55,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -79,7 +89,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -113,7 +123,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -147,7 +157,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -181,7 +191,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -220,7 +230,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -254,7 +264,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -288,7 +298,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -327,7 +337,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -366,7 +376,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -400,7 +410,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -446,7 +456,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -487,7 +497,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -526,7 +536,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -560,7 +570,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -594,7 +604,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -633,7 +643,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -667,7 +677,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -701,7 +711,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -735,7 +745,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -769,7 +779,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -810,7 +820,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -852,7 +862,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -886,7 +896,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -920,7 +930,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -954,7 +964,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -988,7 +998,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1022,7 +1032,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1064,7 +1074,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1098,7 +1108,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1140,7 +1150,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1179,7 +1189,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1213,7 +1223,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1252,7 +1262,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1286,7 +1296,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1325,7 +1335,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1375,7 +1385,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1409,7 +1419,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1438,7 +1448,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
@@ -1467,7 +1477,1242 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code !== 204) {",
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /metrics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{metricsToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["metrics"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/ai/providers",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ai/providers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "ai", "providers"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/credentials",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/credentials",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "credentials"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/credentials",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/credentials",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "credentials"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"openai\",\n  \"name\": \"AI provider\",\n  \"workflowIds\": [\n    \"{{workflowId}}\"\n  ],\n  \"secret\": {\n    \"apiKey\": \"{{providerToken}}\"\n  }\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/credentials/{credentialId}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/credentials/{{credentialId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "credentials",
+            "{{credentialId}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/v1/workspaces/{workspaceId}/credentials/{credentialId}",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/credentials/{{credentialId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "credentials",
+            "{{credentialId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 1,\n  \"name\": \"AI provider\",\n  \"workflowIds\": [\n    \"{{workflowId}}\"\n  ],\n  \"secret\": {\n    \"apiKey\": \"{{providerToken}}\"\n  }\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/v1/workspaces/{workspaceId}/credentials/{credentialId}",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/credentials/{{credentialId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "credentials",
+            "{{credentialId}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/credentials/{credentialId}/revoke",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/credentials/{{credentialId}}/revoke",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "credentials",
+            "{{credentialId}}",
+            "revoke"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/ai-budget",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/ai-budget",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "ai-budget"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/v1/workspaces/{workspaceId}/ai-budget",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/ai-budget",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "ai-budget"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestTokens\": 32768,\n  \"nodeTokens\": 131072,\n  \"workflowMicros\": 0,\n  \"dailyMicros\": 0,\n  \"concurrent\": 4\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/knowledge-bases",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/knowledge-bases",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Shipping policies\",\n  \"ingestionVersionId\": \"{{ingestionVersionId}}\",\n  \"embedding\": {\n    \"provider\": \"mock\",\n    \"model\": \"hash-words-v1\"\n  }\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{baseId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases",
+            "{{baseId}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{baseId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases",
+            "{{baseId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated policy name\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{baseId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases",
+            "{{baseId}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/search",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{baseId}}/search",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases",
+            "{{baseId}}",
+            "search"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"Express tracking\",\n  \"topK\": 3\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{baseId}}/documents",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases",
+            "{{baseId}}",
+            "documents"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{baseId}}/documents",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases",
+            "{{baseId}}",
+            "documents"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"filename\": \"shipping.txt\",\n  \"mediaType\": \"text/plain\",\n  \"contentBase64\": \"RXhwcmVzcyBzaGlwcGluZyB0cmFja2luZw==\",\n  \"metadata\": {\n    \"topic\": \"shipping\"\n  }\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{baseId}}/documents/{{documentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases",
+            "{{baseId}}",
+            "documents",
+            "{{documentId}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{baseId}}/documents/{{documentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases",
+            "{{baseId}}",
+            "documents",
+            "{{documentId}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}/retry",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/knowledge-bases/{{baseId}}/documents/{{documentId}}/retry",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "knowledge-bases",
+            "{{baseId}}",
+            "documents",
+            "{{documentId}}",
+            "retry"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"acknowledgeSideEffects\": true\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/tools",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tools",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "tools"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/agents/{agentId}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/agents/{{agentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "agents",
+            "{{agentId}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/approvals",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approvals",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "approvals"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/approvals/{approvalId}",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approvals/{{approvalId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "approvals",
+            "{{approvalId}}"
+          ]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/approvals/{approvalId}/approve",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approvals/{{approvalId}}/approve",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "approvals",
+            "{{approvalId}}",
+            "approve"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"digest\": \"{{approvalDigest}}\",\n  \"reason\": \"Reviewed exact action\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/workspaces/{workspaceId}/approvals/{approvalId}/reject",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approvals/{{approvalId}}/reject",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "workspaces",
+            "{{workspaceId}}",
+            "approvals",
+            "{{approvalId}}",
+            "reject"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"digest\": \"{{approvalDigest}}\",\n  \"reason\": \"Reviewed exact action\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/runs/{runId}/events/stream",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "text/event-stream" }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/runs/{{runId}}/events/stream",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "runs", "{{runId}}", "events", "stream"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/workspaces/{workspaceId}/analytics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{accessToken}}", "type": "string" }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/analytics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "workspaces", "{{workspaceId}}", "analytics"]
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+              "  const body = pm.response.json();",
+              "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+              "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/github/webhooks/{webhookId}",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Hub-Signature-256", "value": "{{githubSignature}}" }
+        ],
+        "auth": { "type": "noauth" },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/github/webhooks/{{webhookId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "github", "webhooks", "{{webhookId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"opened\",\n  \"number\": 42,\n  \"repository\": {\n    \"full_name\": \"agentflow-fixtures/invoices\"\n  },\n  \"pull_request\": {\n    \"head\": {\n      \"sha\": \"0000000000000000000000000000000000000000\"\n    }\n  }\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "See OpenAPI for schema and permissions. Configure collection variables before sending."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const crypto = require(\"crypto-js\");",
+              "const raw = pm.variables.replaceIn(pm.request.body.raw);",
+              "const signature = crypto.HmacSHA256(raw, pm.variables.get(\"githubWebhookSecret\")).toString();",
+              "pm.variables.set(\"githubSignature\", \"sha256=\" + signature);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
               "  const body = pm.response.json();",
               "  if (body.accessToken) pm.collectionVariables.set(\"accessToken\", body.accessToken);",
               "  if (body.refreshToken) pm.collectionVariables.set(\"refreshToken\", body.refreshToken);",

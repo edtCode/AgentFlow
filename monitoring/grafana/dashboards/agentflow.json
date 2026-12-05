@@ -1,0 +1,53 @@
+{
+  "uid": "agentflow-overview",
+  "title": "AgentFlow overview",
+  "schemaVersion": 40,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Ready queue and running tasks",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "uid": "agentflow-prometheus", "type": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "agentflow_queue_ready" },
+        { "refId": "B", "expr": "agentflow_tasks_running" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Completions and retries (15 min)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "uid": "agentflow-prometheus", "type": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "agentflow_workflows_15m" },
+        { "refId": "B", "expr": "agentflow_retries_15m" },
+        { "refId": "C", "expr": "agentflow_expired_leases_15m" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Mean latency in milliseconds (15 min)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "uid": "agentflow-prometheus", "type": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "agentflow_task_latency_ms_15m" },
+        { "refId": "B", "expr": "agentflow_ai_latency_ms_15m" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "AI usage and missing reports (15 min)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "uid": "agentflow-prometheus", "type": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "agentflow_ai_reported_tokens_15m" },
+        { "refId": "B", "expr": "agentflow_ai_unknown_usage_15m" }
+      ]
+    }
+  ]
+}

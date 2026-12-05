@@ -15,6 +15,7 @@ model User {
   sessions     RefreshSession[]
   memberships  WorkspaceMember[]
   auditLogs    AuditLog[]
+  approvals    Approval[]
 
   @@map("users")
 }
@@ -31,6 +32,9 @@ model Workspace {
   records            WorkflowRecord[]
   idempotencyRecords IdempotencyRecord[]
   auditLogs          AuditLog[]
+  credentials        WorkspaceCredential[]
+  aiBudget           AiBudget?
+  knowledgeBases     KnowledgeBase[]
 
   @@map("workspaces")
 }
@@ -86,6 +90,7 @@ model WorkflowVersion {
   workflow    Workflow      @relation(fields: [workflowId, workspaceId], references: [id, workspaceId], onDelete: NoAction, onUpdate: NoAction)
   runs        WorkflowRun[]
   triggers    Trigger[]
+  knowledgeBases KnowledgeBase[]
 
   @@unique([id, workflowId, workspaceId])
   @@unique([workflowId, version])
@@ -100,6 +105,7 @@ model WorkflowRun {
   parentRunId        String?             @map("parent_run_id") @db.Uuid
   status             String
   input              Json
+  traceparent        String?
   cancelRequested    Boolean             @default(false) @map("cancel_requested")
   deadline           DateTime            @db.Timestamptz
   createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz
@@ -111,6 +117,7 @@ model WorkflowRun {
   events             ExecutionEvent[]
   idempotencyRecords IdempotencyRecord[]
   receipts           WebhookReceipt[]
+  knowledgeJobs      KnowledgeDocument[]
 
   @@unique([id, workspaceId])
   @@index([workspaceId, createdAt, id], map: "run_history")
@@ -126,6 +133,7 @@ model NodeRun {
   status          String
   output          Json?
   resultMetadata  Json             @default("{}") @map("result_metadata")
+  waitingKind     String?          @map("waiting_kind")
   ports           Json             @default("[\"default\"]")
   availableAt     DateTime         @default(now()) @map("available_at") @db.Timestamptz
   priority        Int              @default(0)
@@ -137,8 +145,12 @@ model NodeRun {
   run             WorkflowRun      @relation(fields: [runId, workspaceId], references: [id, workspaceId], onDelete: NoAction, onUpdate: NoAction)
   attempts        TaskAttempt[]
   recordOperation RecordOperation?
+  aiUsage         AiUsage[]
+  agents          AgentRun[]
+  approvals       Approval[]
 
   @@unique([id, workspaceId])
+  @@unique([id, runId, workspaceId])
   @@unique([runId, nodeId])
   @@map("node_runs")
 }
@@ -251,4 +263,176 @@ model RecordOperation {
 
   @@unique([nodeRunId, workspaceId])
   @@map("record_operations")
+}
+
+model WorkspaceCredential {
+  id          String    @id @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  name        String
+  kind        String
+  workflowIds String[]  @default([]) @map("workflow_ids") @db.Uuid
+  version     Int       @default(1)
+  keyVersion  String    @map("key_version")
+  nonce       Bytes?
+  ciphertext  Bytes?
+  tag         Bytes?
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workspaceId, createdAt, id])
+  @@map("workspace_credentials")
+}
+
+model AiBudget {
+  workspaceId    String    @id @map("workspace_id") @db.Uuid
+  requestTokens  Int       @map("request_tokens")
+  nodeTokens     Int       @map("node_tokens")
+  workflowMicros BigInt    @map("workflow_micros")
+  dailyMicros    BigInt    @map("daily_micros")
+  concurrent     Int
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("ai_budgets")
+}
+
+model AiUsage {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId    String    @map("workspace_id") @db.Uuid
+  runId          String    @map("run_id") @db.Uuid
+  nodeRunId      String    @map("node_run_id") @db.Uuid
+  agentRunId     String?   @map("agent_run_id") @db.Uuid
+  invocation     String
+  attempt        Int
+  provider       String
+  model          String
+  reservedTokens Int       @map("reserved_tokens")
+  reservedMicros BigInt    @map("reserved_micros")
+  inputTokens    Int?      @map("input_tokens")
+  outputTokens   Int?      @map("output_tokens")
+  totalTokens    Int?      @map("total_tokens")
+  costMicros     BigInt?   @map("cost_micros")
+  currency       String    @default("USD")
+  outcome        String    @default("RESERVED")
+  latencyMs      Int?      @map("latency_ms")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  staleAt        DateTime  @map("stale_at") @db.Timestamptz
+  node           NodeRun   @relation(fields: [nodeRunId, runId, workspaceId], references: [id, runId, workspaceId], onDelete: NoAction, onUpdate: NoAction)
+  agent          AgentRun? @relation(fields: [agentRunId, nodeRunId, runId, workspaceId], references: [id, nodeRunId, runId, workspaceId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([nodeRunId, invocation, attempt])
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, outcome, staleAt])
+  @@index([runId])
+  @@map("ai_usage")
+}
+
+model KnowledgeBase {
+  id               String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId      String              @map("workspace_id") @db.Uuid
+  name             String
+  provider         String
+  model            String
+  dimension        Int
+  credential       Json?
+  chunkSize        Int                 @map("chunk_size")
+  overlap          Int
+  versionId        String              @map("version_id") @db.Uuid
+  workflowId       String              @map("workflow_id") @db.Uuid
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  workspace        Workspace           @relation(fields: [workspaceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  version          WorkflowVersion     @relation(fields: [versionId, workflowId, workspaceId], references: [id, workflowId, workspaceId], onDelete: NoAction, onUpdate: NoAction)
+  documents        KnowledgeDocument[]
+
+  @@unique([id, workspaceId])
+  @@index([workspaceId, createdAt, id])
+  @@map("knowledge_bases")
+}
+
+model KnowledgeDocument {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String           @map("workspace_id") @db.Uuid
+  baseId      String           @map("base_id") @db.Uuid
+  runId       String           @map("run_id") @db.Uuid
+  filename    String
+  mediaType   String           @map("media_type")
+  source      Bytes
+  sha256      String
+  metadata    Json
+  version     Int              @default(1)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  indexedAt   DateTime?        @map("indexed_at") @db.Timestamptz
+  base        KnowledgeBase    @relation(fields: [baseId, workspaceId], references: [id, workspaceId], onDelete: Cascade, onUpdate: NoAction)
+  run         WorkflowRun      @relation(fields: [runId, workspaceId], references: [id, workspaceId], onDelete: NoAction, onUpdate: NoAction)
+  chunks      KnowledgeChunk[]
+
+  @@unique([id, baseId, workspaceId])
+  @@unique([baseId, sha256])
+  @@index([runId, workspaceId])
+  @@index([baseId, createdAt, id])
+  @@map("knowledge_documents")
+}
+
+model KnowledgeChunk {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentId  String          @map("document_id") @db.Uuid
+  baseId      String          @map("base_id") @db.Uuid
+  workspaceId String          @map("workspace_id") @db.Uuid
+  version     Int
+  index       Int             @map("chunk_index")
+  offset      Int             @map("text_offset")
+  page        Int?
+  text        String
+  embedding   Unsupported("vector(256)")
+  document    KnowledgeDocument @relation(fields: [documentId, baseId, workspaceId], references: [id, baseId, workspaceId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([documentId, version, index])
+  @@index([baseId, workspaceId])
+  @@map("knowledge_chunks")
+}
+
+model AgentRun {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nodeRunId      String   @unique @map("node_run_id") @db.Uuid
+  runId          String   @map("run_id") @db.Uuid
+  workspaceId    String   @map("workspace_id") @db.Uuid
+  versionId      String   @map("version_id") @db.Uuid
+  iteration      Int      @default(0)
+  activeMs       Int      @default(0) @map("active_ms")
+  activeFence    Int      @default(0) @map("active_fence")
+  context        Json     @default("[]")
+  final          Json?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz
+  node           NodeRun  @relation(fields: [nodeRunId, runId, workspaceId], references: [id, runId, workspaceId], onDelete: NoAction, onUpdate: NoAction)
+  approvals      Approval[]
+  usage          AiUsage[]
+
+  @@unique([id, nodeRunId, runId, workspaceId])
+  @@map("agent_runs")
+}
+
+model Approval {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  runId       String    @map("run_id") @db.Uuid
+  nodeRunId   String    @map("node_run_id") @db.Uuid
+  agentRunId  String?   @map("agent_run_id") @db.Uuid
+  actionKey   String    @map("action_key")
+  action      Json
+  digest      String
+  status      String    @default("PENDING")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  decidedAt   DateTime? @map("decided_at") @db.Timestamptz
+  decidedBy   String?   @map("decided_by") @db.Uuid
+  reason      String?
+  node        NodeRun   @relation(fields: [nodeRunId, runId, workspaceId], references: [id, runId, workspaceId], onDelete: NoAction, onUpdate: NoAction)
+  agent       AgentRun? @relation(fields: [agentRunId, nodeRunId, runId, workspaceId], references: [id, nodeRunId, runId, workspaceId], onDelete: NoAction, onUpdate: NoAction)
+  actor       User?     @relation(fields: [decidedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([nodeRunId, actionKey])
+  @@index([workspaceId, status, createdAt, id])
+  @@map("approvals")
 }

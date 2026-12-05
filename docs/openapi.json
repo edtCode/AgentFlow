@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "AgentFlow Backend Part 1",
+    "title": "AgentFlow Backend",
     "version": "0.1.0",
     "description": "Persisted DAG execution API. See docs/api-reference.md for data flow and webhook signing."
   },
@@ -2171,6 +2171,1691 @@
           "429": { "description": "Rate or resource limit" }
         }
       }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "get__metrics",
+        "summary": "GET /metrics",
+        "tags": ["metrics"],
+        "security": [{ "metricsToken": [] }],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/ai/providers": {
+      "get": {
+        "operationId": "get__ai_providers",
+        "summary": "GET /ai/providers",
+        "tags": ["ai"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Provider" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/credentials": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_credentials",
+        "summary": "GET /workspaces/{workspaceId}/credentials",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CredentialMetadata" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      },
+      "post": {
+        "operationId": "post__workspaces_workspaceId_credentials",
+        "summary": "POST /workspaces/{workspaceId}/credentials",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CredentialCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CredentialMetadata" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/credentials/{credentialId}": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_credentials_credentialId_",
+        "summary": "GET /workspaces/{workspaceId}/credentials/{credentialId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "credentialId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CredentialMetadata" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      },
+      "put": {
+        "operationId": "put__workspaces_workspaceId_credentials_credentialId_",
+        "summary": "PUT /workspaces/{workspaceId}/credentials/{credentialId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "credentialId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CredentialUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CredentialMetadata" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      },
+      "delete": {
+        "operationId": "delete__workspaces_workspaceId_credentials_credentialId_",
+        "summary": "DELETE /workspaces/{workspaceId}/credentials/{credentialId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "credentialId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Success" },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/credentials/{credentialId}/revoke": {
+      "post": {
+        "operationId": "post__workspaces_workspaceId_credentials_credentialId_revoke",
+        "summary": "POST /workspaces/{workspaceId}/credentials/{credentialId}/revoke",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "credentialId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CredentialMetadata" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/ai-budget": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_ai_budget",
+        "summary": "GET /workspaces/{workspaceId}/ai-budget",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BudgetStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      },
+      "put": {
+        "operationId": "put__workspaces_workspaceId_ai_budget",
+        "summary": "PUT /workspaces/{workspaceId}/ai-budget",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Budget" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BudgetStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/knowledge-bases": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_knowledge_bases",
+        "summary": "GET /workspaces/{workspaceId}/knowledge-bases",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/KnowledgeBase" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      },
+      "post": {
+        "operationId": "post__workspaces_workspaceId_knowledge_bases",
+        "summary": "POST /workspaces/{workspaceId}/knowledge-bases",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/KnowledgeBaseCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/KnowledgeBase" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_knowledge_bases_baseId_",
+        "summary": "GET /workspaces/{workspaceId}/knowledge-bases/{baseId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/KnowledgeBase" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      },
+      "patch": {
+        "operationId": "patch__workspaces_workspaceId_knowledge_bases_baseId_",
+        "summary": "PATCH /workspaces/{workspaceId}/knowledge-bases/{baseId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/KnowledgeBaseUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/KnowledgeBase" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      },
+      "delete": {
+        "operationId": "delete__workspaces_workspaceId_knowledge_bases_baseId_",
+        "summary": "DELETE /workspaces/{workspaceId}/knowledge-bases/{baseId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Success" },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/search": {
+      "post": {
+        "operationId": "post__workspaces_workspaceId_knowledge_bases_baseId_search",
+        "summary": "POST /workspaces/{workspaceId}/knowledge-bases/{baseId}/search",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/KnowledgeSearch" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/KnowledgeSource" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_knowledge_bases_baseId_documents",
+        "summary": "GET /workspaces/{workspaceId}/knowledge-bases/{baseId}/documents",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/KnowledgeDocument" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      },
+      "post": {
+        "operationId": "post__workspaces_workspaceId_knowledge_bases_baseId_documents",
+        "summary": "POST /workspaces/{workspaceId}/knowledge-bases/{baseId}/documents",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DocumentUpload" }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Durably accepted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DocumentAccepted" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_knowledge_bases_baseId_documents_documentId_",
+        "summary": "GET /workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/KnowledgeDocument" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      },
+      "delete": {
+        "operationId": "delete__workspaces_workspaceId_knowledge_bases_baseId_documents_documentId_",
+        "summary": "DELETE /workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Success" },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}/retry": {
+      "post": {
+        "operationId": "post__workspaces_workspaceId_knowledge_bases_baseId_documents_documentId_retry",
+        "summary": "POST /workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}/retry",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "baseId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": { "type": "string", "maxLength": 200 }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Durably accepted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/KnowledgeDocument" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/tools": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_tools",
+        "summary": "GET /workspaces/{workspaceId}/tools",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Tool" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/agents/{agentId}": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_agents_agentId_",
+        "summary": "GET /workspaces/{workspaceId}/agents/{agentId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgentSummary" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/approvals": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_approvals",
+        "summary": "GET /workspaces/{workspaceId}/approvals",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          },
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "runId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Approval" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/approvals/{approvalId}": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_approvals_approvalId_",
+        "summary": "GET /workspaces/{workspaceId}/approvals/{approvalId}",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "approvalId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Approval" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/approvals/{approvalId}/approve": {
+      "post": {
+        "operationId": "post__workspaces_workspaceId_approvals_approvalId_approve",
+        "summary": "POST /workspaces/{workspaceId}/approvals/{approvalId}/approve",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "approvalId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ApprovalDecision" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Approval" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/approvals/{approvalId}/reject": {
+      "post": {
+        "operationId": "post__workspaces_workspaceId_approvals_approvalId_reject",
+        "summary": "POST /workspaces/{workspaceId}/approvals/{approvalId}/reject",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "approvalId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ApprovalDecision" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Approval" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/events/stream": {
+      "get": {
+        "operationId": "get__runs_runId_events_stream",
+        "summary": "GET /runs/{runId}/events/stream",
+        "tags": ["runs"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": { "type": "string", "pattern": "^[0-9]+$" }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": { "schema": { "type": "string" } }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/analytics": {
+      "get": {
+        "operationId": "get__workspaces_workspaceId_analytics",
+        "summary": "GET /workspaces/{workspaceId}/analytics",
+        "tags": ["workspaces"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "desc"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" }
+          },
+          {
+            "name": "workflowId",
+            "in": "query",
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Analytics" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
+    },
+    "/api/v1/github/webhooks/{webhookId}": {
+      "post": {
+        "operationId": "post__github_webhooks_webhookId_",
+        "summary": "POST /github/webhooks/{webhookId}",
+        "tags": ["github"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "webhookId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "X-Hub-Signature-256",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/GitHubWebhook" }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Durably accepted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Initiation" }
+              }
+            }
+          },
+          "204": { "description": "Ignored signed event type or action" },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "description": "Authentication failed" },
+          "403": { "description": "Role not permitted" },
+          "404": { "description": "Resource absent or inaccessible" },
+          "409": { "description": "State or idempotency conflict" },
+          "429": { "description": "Rate or resource limit" }
+        }
+      }
     }
   },
   "components": {
@@ -2179,9 +3864,485 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT"
+      },
+      "metricsToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Operator METRICS_TOKEN"
       }
     },
     "schemas": {
+      "CredentialCreate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "workflowIds": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "secret": { "type": "object", "additionalProperties": {} },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "gemini",
+              "embedding",
+              "github",
+              "slack",
+              "email",
+              "postgres",
+              "http"
+            ]
+          }
+        },
+        "required": ["name", "workflowIds", "secret", "kind"],
+        "additionalProperties": false
+      },
+      "CredentialUpdate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "workflowIds": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "secret": { "type": "object", "additionalProperties": {} },
+          "version": { "type": "integer", "minimum": 1, "maximum": 2147483646 }
+        },
+        "required": ["name", "workflowIds", "secret", "version"],
+        "additionalProperties": false
+      },
+      "CredentialMetadata": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "workspaceId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "kind": { "type": "string" },
+          "workflowIds": {
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "version": { "type": "integer" },
+          "keyVersion": { "type": "string" },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": true
+      },
+      "Budget": {
+        "type": "object",
+        "properties": {
+          "requestTokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "nodeTokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "workflowMicros": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "dailyMicros": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "concurrent": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        "required": [
+          "requestTokens",
+          "nodeTokens",
+          "workflowMicros",
+          "dailyMicros",
+          "concurrent"
+        ],
+        "additionalProperties": false
+      },
+      "BudgetStatus": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Budget" },
+          {
+            "type": "object",
+            "properties": {
+              "workspaceId": { "type": "string", "format": "uuid" },
+              "todayCommittedOrReservedMicros": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        ]
+      },
+      "KnowledgeBaseCreate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "ingestionVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "embedding": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "provider": { "type": "string", "enum": ["mock"] },
+                  "model": { "type": "string", "enum": ["hash-words-v1"] }
+                },
+                "required": ["provider", "model"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "provider": { "type": "string", "enum": ["openai"] },
+                  "model": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+                  },
+                  "credential": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      }
+                    },
+                    "required": ["id", "version"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["provider", "model", "credential"],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "chunkSize": {
+            "default": 1000,
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 4096
+          },
+          "overlap": {
+            "default": 100,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1024
+          }
+        },
+        "required": ["name", "ingestionVersionId", "embedding"],
+        "additionalProperties": false
+      },
+      "KnowledgeBaseUpdate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "KnowledgeBase": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "workspaceId": { "type": "string", "format": "uuid" },
+          "versionId": { "type": "string", "format": "uuid" },
+          "workflowId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "provider": { "type": "string" },
+          "model": { "type": "string" },
+          "dimension": { "type": "integer" },
+          "chunkSize": { "type": "integer" },
+          "overlap": { "type": "integer" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": true
+      },
+      "KnowledgeSearch": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "vector": {
+            "minItems": 256,
+            "maxItems": 256,
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "embedding": {
+            "type": "object",
+            "properties": {
+              "provider": { "type": "string", "enum": ["mock", "openai"] },
+              "model": { "type": "string", "minLength": 1, "maxLength": 100 }
+            },
+            "required": ["provider", "model"],
+            "additionalProperties": false
+          },
+          "topK": {
+            "default": 4,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "minSimilarity": {
+            "default": 0.25,
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                { "type": "string", "maxLength": 128 },
+                { "type": "number" },
+                { "type": "boolean" }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "DocumentUpload": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]*$"
+          },
+          "mediaType": {
+            "type": "string",
+            "enum": ["text/plain", "text/markdown", "application/pdf"]
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 245760,
+            "format": "base64",
+            "contentEncoding": "base64",
+            "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                { "type": "string", "maxLength": 128 },
+                { "type": "number" },
+                { "type": "boolean" }
+              ]
+            }
+          }
+        },
+        "required": ["filename", "mediaType", "contentBase64"],
+        "additionalProperties": false
+      },
+      "KnowledgeDocument": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "workspaceId": { "type": "string", "format": "uuid" },
+          "baseId": { "type": "string", "format": "uuid" },
+          "runId": { "type": "string", "format": "uuid" },
+          "filename": { "type": "string" },
+          "mediaType": { "type": "string" },
+          "metadata": { "type": "object", "additionalProperties": true },
+          "version": { "type": "integer" },
+          "indexedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "run": {
+            "type": "object",
+            "properties": { "status": { "type": "string" } },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "DocumentAccepted": {
+        "type": "object",
+        "properties": {
+          "document": { "$ref": "#/components/schemas/KnowledgeDocument" },
+          "duplicate": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      },
+      "KnowledgeSource": {
+        "type": "object",
+        "properties": {
+          "chunkId": { "type": "string", "format": "uuid" },
+          "documentId": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer" },
+          "filename": { "type": "string" },
+          "page": { "type": "integer", "nullable": true },
+          "offset": { "type": "integer" },
+          "text": { "type": "string" },
+          "similarity": { "type": "number" }
+        },
+        "additionalProperties": true
+      },
+      "Provider": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "models": { "type": "array", "items": { "type": "string" } },
+          "text": { "type": "boolean" },
+          "structured": { "type": "boolean" },
+          "tools": { "type": "string" }
+        },
+        "additionalProperties": true
+      },
+      "Tool": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "integer" },
+          "description": { "type": "string" },
+          "effect": { "type": "string" },
+          "approval": { "type": "boolean" },
+          "timeoutMs": { "type": "integer" },
+          "permission": { "type": "string" },
+          "input": { "type": "object", "additionalProperties": true }
+        },
+        "additionalProperties": true
+      },
+      "AgentSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "nodeRunId": { "type": "string", "format": "uuid" },
+          "runId": { "type": "string", "format": "uuid" },
+          "workspaceId": { "type": "string", "format": "uuid" },
+          "iteration": { "type": "integer" },
+          "activeMs": { "type": "integer" },
+          "decisions": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          },
+          "node": { "type": "object", "additionalProperties": true },
+          "usage": { "type": "object", "additionalProperties": true }
+        },
+        "additionalProperties": true
+      },
+      "ApprovalDecision": {
+        "type": "object",
+        "properties": {
+          "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "reason": { "type": "string", "maxLength": 500 }
+        },
+        "required": ["digest"],
+        "additionalProperties": false
+      },
+      "Approval": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "workspaceId": { "type": "string", "format": "uuid" },
+          "runId": { "type": "string", "format": "uuid" },
+          "nodeRunId": { "type": "string", "format": "uuid" },
+          "agentRunId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "actionKey": { "type": "string" },
+          "action": { "type": "object", "additionalProperties": true },
+          "digest": { "type": "string" },
+          "status": { "type": "string" },
+          "expiresAt": { "type": "string", "format": "date-time" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "decidedBy": { "type": "string", "format": "uuid", "nullable": true },
+          "reason": { "type": "string", "nullable": true }
+        },
+        "additionalProperties": true
+      },
+      "Analytics": {
+        "type": "object",
+        "properties": {
+          "execution": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          },
+          "pending": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          },
+          "nodes": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          },
+          "usage": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          },
+          "byModel": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          },
+          "byWorkflow": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true }
+          }
+        },
+        "additionalProperties": true
+      },
+      "GitHubWebhook": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string" },
+          "number": { "type": "integer" },
+          "repository": {
+            "type": "object",
+            "properties": { "full_name": { "type": "string" } },
+            "additionalProperties": true
+          },
+          "pull_request": {
+            "type": "object",
+            "properties": {
+              "head": {
+                "type": "object",
+                "properties": { "sha": { "type": "string" } },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
       "Tokens": {
         "type": "object",
         "properties": {
@@ -2941,6 +5102,1014 @@
             ]
           }
         }
+      },
+      "llm": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["mock", "openai", "gemini"]
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+          },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          },
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 12000 },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 1 },
+          "maxOutputTokens": {
+            "default": 512,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          },
+          "timeoutMs": {
+            "default": 30000,
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 120000
+          },
+          "outputSchema": {
+            "type": "object",
+            "propertyNames": { "type": "string" },
+            "additionalProperties": {}
+          },
+          "mockResponse": { "type": "string", "maxLength": 8192 },
+          "repair": { "default": false, "type": "boolean" }
+        },
+        "required": ["provider", "model", "prompt"],
+        "additionalProperties": false
+      },
+      "text_classifier": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["mock", "openai", "gemini"]
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+          },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          },
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 12000 },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 1 },
+          "maxOutputTokens": {
+            "default": 512,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          },
+          "timeoutMs": {
+            "default": 30000,
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 120000
+          },
+          "outputSchema": {
+            "type": "object",
+            "propertyNames": { "type": "string" },
+            "additionalProperties": {}
+          },
+          "mockResponse": { "type": "string", "maxLength": 8192 },
+          "repair": { "default": false, "type": "boolean" }
+        },
+        "required": ["provider", "model", "prompt", "outputSchema"],
+        "additionalProperties": false
+      },
+      "information_extractor": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["mock", "openai", "gemini"]
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+          },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          },
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 12000 },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 1 },
+          "maxOutputTokens": {
+            "default": 512,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          },
+          "timeoutMs": {
+            "default": 30000,
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 120000
+          },
+          "outputSchema": {
+            "type": "object",
+            "propertyNames": { "type": "string" },
+            "additionalProperties": {}
+          },
+          "mockResponse": { "type": "string", "maxLength": 8192 },
+          "repair": { "default": false, "type": "boolean" }
+        },
+        "required": ["provider", "model", "prompt", "outputSchema"],
+        "additionalProperties": false
+      },
+      "summarizer": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["mock", "openai", "gemini"]
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+          },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          },
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 12000 },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 1 },
+          "maxOutputTokens": {
+            "default": 512,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          },
+          "timeoutMs": {
+            "default": 30000,
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 120000
+          },
+          "outputSchema": {
+            "type": "object",
+            "propertyNames": { "type": "string" },
+            "additionalProperties": {}
+          },
+          "mockResponse": { "type": "string", "maxLength": 8192 },
+          "repair": { "default": false, "type": "boolean" }
+        },
+        "required": ["provider", "model", "prompt"],
+        "additionalProperties": false
+      },
+      "content_generator": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["mock", "openai", "gemini"]
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+          },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          },
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 12000 },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 1 },
+          "maxOutputTokens": {
+            "default": 512,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+          },
+          "timeoutMs": {
+            "default": 30000,
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 120000
+          },
+          "outputSchema": {
+            "type": "object",
+            "propertyNames": { "type": "string" },
+            "additionalProperties": {}
+          },
+          "mockResponse": { "type": "string", "maxLength": 8192 },
+          "repair": { "default": false, "type": "boolean" }
+        },
+        "required": ["provider", "model", "prompt"],
+        "additionalProperties": false
+      },
+      "knowledge_ingest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "document_text": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "embedding": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "embedding": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "provider": { "type": "string", "const": "mock" },
+                  "model": { "type": "string", "const": "hash-words-v1" }
+                },
+                "required": ["provider", "model"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "provider": { "type": "string", "const": "openai" },
+                  "model": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+                  },
+                  "credential": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      }
+                    },
+                    "required": ["id", "version"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["provider", "model", "credential"],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "text": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        },
+        "required": ["embedding"],
+        "additionalProperties": false
+      },
+      "knowledge_search": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "knowledgeBaseId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "query": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "search": {
+            "default": { "topK": 4, "minSimilarity": 0.25 },
+            "type": "object",
+            "properties": {
+              "topK": {
+                "default": 4,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "minSimilarity": {
+                "default": 0.25,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "metadata": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    { "type": "string", "maxLength": 128 },
+                    { "type": "number" },
+                    { "type": "boolean" }
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["knowledgeBaseId"],
+        "additionalProperties": false
+      },
+      "rag_response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "knowledgeBaseId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "query": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "search": {
+            "default": { "topK": 4, "minSimilarity": 0.25 },
+            "type": "object",
+            "properties": {
+              "topK": {
+                "default": 4,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "minSimilarity": {
+                "default": 0.25,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "metadata": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    { "type": "string", "maxLength": 128 },
+                    { "type": "number" },
+                    { "type": "boolean" }
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          },
+          "llm": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": ["mock", "openai", "gemini"]
+              },
+              "model": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+              },
+              "credential": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": ["id", "version"],
+                "additionalProperties": false
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              },
+              "temperature": { "type": "number", "minimum": 0, "maximum": 1 },
+              "maxOutputTokens": {
+                "default": 512,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8192
+              },
+              "timeoutMs": {
+                "default": 30000,
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 120000
+              },
+              "outputSchema": {
+                "type": "object",
+                "propertyNames": { "type": "string" },
+                "additionalProperties": {}
+              },
+              "mockResponse": { "type": "string", "maxLength": 8192 },
+              "repair": { "default": false, "type": "boolean" }
+            },
+            "required": ["provider", "model", "prompt"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["knowledgeBaseId", "llm"],
+        "additionalProperties": false
+      },
+      "human_approval": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "expiresInMs": {
+            "default": 3600000,
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 86400000
+          }
+        },
+        "required": ["label"],
+        "additionalProperties": false
+      },
+      "ai_agent": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "llm": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": ["mock", "openai", "gemini"]
+              },
+              "model": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+              },
+              "credential": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": ["id", "version"],
+                "additionalProperties": false
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              },
+              "temperature": { "type": "number", "minimum": 0, "maximum": 1 },
+              "maxOutputTokens": {
+                "default": 512,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8192
+              },
+              "timeoutMs": {
+                "default": 30000,
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 120000
+              },
+              "outputSchema": {
+                "type": "object",
+                "propertyNames": { "type": "string" },
+                "additionalProperties": {}
+              },
+              "mockResponse": { "type": "string", "maxLength": 8192 },
+              "repair": { "default": false, "type": "boolean" }
+            },
+            "required": ["provider", "model", "prompt"],
+            "additionalProperties": false
+          },
+          "tools": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,29}$"
+                },
+                "binding": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": { "type": "string", "const": "data_path" }
+                      },
+                      "required": ["type"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": { "type": "string", "const": "record_get" },
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      },
+                      "required": ["type", "key"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": { "type": "string", "const": "record_upsert" },
+                        "key": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      },
+                      "required": ["type", "key"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "knowledge_search"
+                        },
+                        "baseId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["type", "baseId"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": { "type": "string", "const": "http_get" },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 2048,
+                          "pattern": "^https:\\/\\/"
+                        }
+                      },
+                      "required": ["type", "url"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": { "type": "string", "const": "github_review" },
+                        "repository": {
+                          "type": "string",
+                          "maxLength": 170,
+                          "pattern": "^[A-Za-z0-9-]+\\/[A-Za-z0-9_.-]+$"
+                        },
+                        "pullNumber": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "credential": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2147483647
+                            }
+                          },
+                          "required": ["id", "version"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "repository",
+                        "pullNumber",
+                        "credential"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": ["name", "binding"],
+              "additionalProperties": false
+            }
+          },
+          "iterations": {
+            "default": 6,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "toolCalls": {
+            "default": 4,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "tokens": {
+            "default": 40000,
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 1000000
+          },
+          "costMicros": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "activeMs": {
+            "default": 90000,
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 240000
+          },
+          "approvalExpiresInMs": {
+            "default": 3600000,
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 86400000
+          },
+          "mockDecisions": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "enum": ["tool", "final"] },
+                "tool": { "type": "string", "maxLength": 40 },
+                "payload": { "type": "string", "maxLength": 8192 }
+              },
+              "required": ["kind", "tool", "payload"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["llm", "tools"],
+        "additionalProperties": false
+      },
+      "github": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mode": {
+            "default": "github",
+            "type": "string",
+            "enum": ["github", "mock"]
+          },
+          "repository": {
+            "type": "string",
+            "maxLength": 170,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}\\/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "repository",
+              "pull_request",
+              "files",
+              "checks",
+              "comment",
+              "review"
+            ]
+          },
+          "pullNumber": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string",
+                "pattern": "^\\{\\{(?:trigger\\.input|nodes\\.[\\w-]+\\.output)(?:\\.[\\w-]+)+\\}\\}$"
+              }
+            ]
+          },
+          "body": { "type": "string", "minLength": 1, "maxLength": 12000 },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["repository", "operation"],
+        "additionalProperties": false
+      },
+      "email_send": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mode": {
+            "default": "resend",
+            "type": "string",
+            "enum": ["resend", "mock"]
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "string",
+                "pattern": "^\\{\\{(?:trigger\\.input|nodes\\.[\\w-]+\\.output)(?:\\.[\\w-]+)+\\}\\}$"
+              }
+            ]
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\r\\n]+$"
+          },
+          "text": { "type": "string", "minLength": 1, "maxLength": 12000 },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["to", "from", "subject", "text"],
+        "additionalProperties": false
+      },
+      "slack_send": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mode": {
+            "default": "slack",
+            "type": "string",
+            "enum": ["slack", "mock"]
+          },
+          "channel": { "type": "string", "pattern": "^[CGD][A-Z0-9]{8,20}$" },
+          "text": { "type": "string", "minLength": 1, "maxLength": 3000 },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["channel", "text"],
+        "additionalProperties": false
+      },
+      "external_postgres": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mode": {
+            "default": "postgres",
+            "type": "string",
+            "enum": ["postgres", "mock"]
+          },
+          "operation": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,49}$"
+          },
+          "values": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                { "type": "string", "maxLength": 4096 },
+                { "type": "number" },
+                { "type": "boolean" },
+                { "type": "null" }
+              ]
+            }
+          },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["operation"],
+        "additionalProperties": false
+      },
+      "credentialed_http_get": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "credential": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              }
+            },
+            "required": ["id", "version"],
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^https:\\/\\/"
+          },
+          "timeoutMs": {
+            "default": 8000,
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 15000
+          },
+          "maxResponseBytes": {
+            "default": 8192,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          }
+        },
+        "required": ["credential", "url"],
+        "additionalProperties": false
       }
     }
   }

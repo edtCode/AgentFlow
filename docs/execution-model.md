@@ -63,8 +63,10 @@ failed, or REQUIRES_RECONCILIATION if any outcome remains uncertain.
 
 Delay executors return `NodeResult.resumeAt`. Completion stores output and
 WAITING plus the wake time, releases the worker, and commits. Recovery turns
-due timers into success and releases dependents atomically. This generic timer
-contract is separate from future approval/resume tokens.
+due timers into success and releases dependents atomically. Approval suspensions
+use `waiting_kind=APPROVAL` and a durable action instead. Approving an eligible
+action transitions its node to READY; the replacement worker revalidates and
+resumes. Rejection/expiration fails the waiting node.
 
 Retries use RETRY_SCHEDULED with a persisted timestamp, then READY on recovery.
 They are new attempts of the same logical invocation, not new node runs.
@@ -73,3 +75,8 @@ Overall workflow status is derived in the scheduler after every completion or
 recovery. WAITING indicates no runnable/active task but unfinished timers or
 dependencies. Run deadlines stop scheduling and settle remaining tasks; active
 external work may remain uncertain until its lease expires.
+
+An AI agent runs a bounded series of steps inside the node. Its decisions,
+tool results and remaining limits live in PostgreSQL. Approvals break execution
+between steps, leaving no active promise or worker lease. Human waiting uses
+the overall workflow deadline but does not accrue agent active time.

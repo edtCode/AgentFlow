@@ -25,6 +25,8 @@ import { event, lockRun, schedule, transition } from './scheduler/index.js';
 import { terminal } from './state-machine/index.js';
 import { ancestors, graph } from './graph/index.js';
 import { resolve } from './context/variables.js';
+import { expireApproval, suspendForApproval } from './approvals.js';
+import { traceparent } from '../../shared/src/telemetry.js';
 export interface EngineOptions {
   leaseMs: number;
 }
@@ -80,8 +82,8 @@ export class Engine {
     if (Number(count.count) >= workspace.max_runs)
       throw new AppError(429, 'WORKSPACE_RUN_LIMIT');
     const id = randomUUID();
-    await tx.$executeRaw`INSERT INTO workflow_runs(id,workspace_id,workflow_id,version_id,parent_run_id,status,input,deadline)
-      VALUES (${id}::uuid,${v.workspace_id}::uuid,${v.workflow_id}::uuid,${versionId}::uuid,${parentRunId ?? null}::uuid,'QUEUED',${JSON.stringify(input)}::jsonb,now()+${v.definition.settings.timeoutMs}*interval '1 millisecond')`;
+    await tx.$executeRaw`INSERT INTO workflow_runs(id,workspace_id,workflow_id,version_id,parent_run_id,status,input,deadline,traceparent)
+      VALUES (${id}::uuid,${v.workspace_id}::uuid,${v.workflow_id}::uuid,${versionId}::uuid,${parentRunId ?? null}::uuid,'QUEUED',${JSON.stringify(input)}::jsonb,now()+${v.definition.settings.timeoutMs}*interval '1 millisecond',${traceparent()})`;
     await tx.$executeRaw`INSERT INTO idempotency_records VALUES (${v.workspace_id}::uuid,${key},${fp},${id}::uuid)`;
     const run = await one<Run>(
       tx,
@@ -222,6 +224,14 @@ export class Engine {
         throw new Error('Unknown output port');
       if (result.resumeAt && !Number.isFinite(result.resumeAt.getTime()))
         throw new Error('Invalid resume timestamp');
+      if (
+        result.approval &&
+        (result.resumeAt ||
+          result.approval.ttlMs < 1000 ||
+          result.approval.ttlMs > 86400000 ||
+          !Number.isSafeInteger(result.approval.ttlMs))
+      )
+        throw new Error('Invalid approval suspension');
     } catch {
       throw new ExecutionError(
         executor.safeToRetry(executor.validate(config))
@@ -261,7 +271,10 @@ export class Engine {
     let target = 'SUCCEEDED';
     let retryAt: Date | null = null;
     if (run.cancel_requested)
-      target = error && !safe ? 'REQUIRES_RECONCILIATION' : 'CANCELLED';
+      target =
+        error && (!safe || error.kind === 'UNCERTAIN')
+          ? 'REQUIRES_RECONCILIATION'
+          : 'CANCELLED';
     else if (error) {
       if (error.kind === 'UNCERTAIN' || (!safe && error.kind === 'RETRYABLE'))
         target = 'REQUIRES_RECONCILIATION';
@@ -279,6 +292,11 @@ export class Engine {
             ),
         );
       } else target = error.kind === 'CANCELLED' ? 'CANCELLED' : 'FAILED';
+    } else if (result?.approval && run.deadline.getTime() > Date.now()) {
+      target = 'WAITING';
+      retryAt = await suspendForApproval(tx, run, node, result.approval);
+    } else if (result?.approval) {
+      target = 'FAILED';
     } else if (result?.resumeAt) {
       if (!Number.isFinite(result.resumeAt.getTime()))
         throw new ExecutionError('PERMANENT', 'Invalid suspension timestamp');
@@ -296,6 +314,7 @@ export class Engine {
     );
     await tx.$executeRaw`UPDATE node_runs SET output=${JSON.stringify(output)}::jsonb,result_metadata=${JSON.stringify(resultMetadata)}::jsonb,ports=${JSON.stringify(result?.ports ?? ['default'])}::jsonb,
       error=${error ? JSON.stringify({ kind: error.kind, message: error.message.slice(0, 500) }) : null}::jsonb,
+      waiting_kind=${target === 'WAITING' && result?.approval ? 'APPROVAL' : null},
       available_at=COALESCE(${retryAt},available_at),lease_until=NULL,worker_id=NULL WHERE id=${node.id}::uuid`;
     await transition(
       tx,
@@ -338,13 +357,19 @@ export class Engine {
               node,
               undefined,
               new ExecutionError(
-                executor.safeToRetry(executor.validate(def.config))
+                executor.safeToRetry(executor.validate(def.config)) &&
+                  ((await executor.recoverySafe?.(tx, node.id)) ?? true)
                   ? 'RETRYABLE'
                   : 'UNCERTAIN',
                 'Worker lease expired',
               ),
             );
             await event(tx, run, 'NODE_RECOVERED', node.node_id);
+          } else if (
+            node.status === 'WAITING' &&
+            node.waiting_kind === 'APPROVAL'
+          ) {
+            if (!run.cancel_requested) await expireApproval(tx, run, node);
           } else if (
             ['WAITING', 'RETRY_SCHEDULED'].includes(node.status) &&
             node.available_at.getTime() <= Date.now()

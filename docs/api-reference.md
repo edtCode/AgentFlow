@@ -165,4 +165,28 @@ Edges use `sourcePort=default` except condition outputs true/false. See
 [execution model](execution-model.md) for whole-value references and fan-in.
 
 Health endpoints are unversioned and public; readiness checks schema access.
-No SSE, approval, reconciliation-resolution or AI placeholder endpoints exist.
+
+## Part 2 routes
+
+Unless noted, paths in this table are relative to
+`/workspaces/:workspaceId` under `/api/v1`. Use OpenAPI for request and
+response schemas.
+
+| Methods and paths                                                                                                                      | Minimum role / behavior                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| GET/POST `/credentials`; GET/PUT/DELETE `/credentials/:credentialId`; POST `/credentials/:credentialId/revoke`                         | ADMIN; metadata only in results. PUT uses optimistic version replacement.                           |
+| GET `/ai-budget`; PUT `/ai-budget`                                                                                                     | VIEWER reads policy and daily utilization; OWNER replaces policy.                                   |
+| GET/POST `/knowledge-bases`; GET/PATCH/DELETE `/knowledge-bases/:baseId`                                                               | VIEWER reads; ADMIN mutates.                                                                        |
+| GET/POST `/knowledge-bases/:baseId/documents`; GET/DELETE `/knowledge-bases/:baseId/documents/:documentId`; POST `…/:documentId/retry` | VIEWER reads; ADMIN uploads, retries and deletes. Upload and retry return 202.                      |
+| POST `/knowledge-bases/:baseId/search`                                                                                                 | VIEWER; returns indexed source chunks, optionally filtered by metadata.                             |
+| GET `/tools`; GET `/agents/:agentId`                                                                                                   | MEMBER lists tools; VIEWER reads agent summary and usage.                                           |
+| GET `/approvals` and `/approvals/:approvalId`; POST `/approvals/:approvalId/approve` or `/reject`                                      | ADMIN; pass `{digest,reason?}` for a decision. Status, run ID and pagination filters are available. |
+| GET `/analytics`                                                                                                                       | VIEWER; execution aggregates and estimated AI usage/cost.                                           |
+| GET `/api/v1/ai/providers`                                                                                                             | Any authenticated user; capabilities and server-configured models.                                  |
+| GET `/api/v1/runs/:runId/events/stream`                                                                                                | VIEWER in the run workspace; authenticated SSE. Cursor via `Last-Event-ID` or `after`.              |
+| POST `/api/v1/github/webhooks/:webhookId`                                                                                              | Signed GitHub body, configured trigger and allowlisted repository.                                  |
+| GET `/metrics`                                                                                                                         | Operator bearer using `METRICS_TOKEN`, not workspace JWT.                                           |
+
+See [frontend handoff](frontend-handoff.md) for reconnect and actions and
+[AI operations](ai-operations.md) for provider, credential and integration
+configuration. There are no operator reconciliation-resolution APIs.

@@ -81,4 +81,11 @@ database row. Never acknowledge external queue delivery as proof of a committed
 node result. Benchmark transaction latency, workspace fairness and database
 capacity before adding infrastructure.
 
-No AI providers, SSE, approval endpoints or credential vault are implemented.
+## Part 2 extensions
+
+`packages/ai-engine` contains provider adapters, usage reservations, retrieval
+and bounded agent execution; `integrations` composes these into the same node
+registry as Part 1. Agents authorize fixed tool capabilities and persist
+checkpoints. PostgreSQL still owns scheduling. A knowledge upload starts a
+normal run; SSE replays persisted events with a cursor. See
+[AI operations](ai-operations.md) for credentials, pricing and deployment.

@@ -33,6 +33,18 @@ export async function transition(
 ) {
   assertTransition(node.status, to);
   if (node.status === to) return;
+  if (node.status === 'WAITING' && node.waiting_kind === 'APPROVAL') {
+    if (to === 'FAILED' || to === 'CANCELLED') {
+      const changed = await tx.approval.updateMany({
+        where: { nodeRunId: node.id, status: 'PENDING' },
+        data: { status: 'CANCELLED', decidedAt: new Date() },
+      });
+      if (changed.count)
+        await event(tx, run, 'APPROVAL_CANCELLED', node.node_id);
+    }
+    await tx.$executeRaw`UPDATE node_runs SET waiting_kind=NULL WHERE id=${node.id}::uuid`;
+    node.waiting_kind = null;
+  }
   await tx.$executeRaw`UPDATE node_runs SET status=${to} WHERE id=${node.id}::uuid`;
   node.status = to;
   await event(

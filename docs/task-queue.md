@@ -61,3 +61,11 @@ Only the worker's polling/heartbeat uses in-memory timers. No task, retry or
 workflow delay depends on them for durability. Idle polling defaults to 250 ms.
 Recovery/schedules default to a 5-second interval, so due work is eventually,
 not precisely-to-the-millisecond, dispatched.
+
+Approval waits count at the active-run level; the node's worker and lease are
+cleared. The decision transaction updates the existing unique row to READY.
+Recovery observes expiry via `available_at` and uses a separate expiration
+transition. Knowledge ingestion claims the same queue and obeys capacity limits.
+Same-run events are appended while holding the workspace/run locks, so SSE's
+`id > cursor` query cannot miss an earlier event from a concurrent commit
+within that run.

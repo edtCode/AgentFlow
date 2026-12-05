@@ -17,7 +17,7 @@ const nodeTransitions: Record<string, string[]> = {
     'WAITING',
   ],
   RETRY_SCHEDULED: ['READY', 'CANCELLED', 'FAILED'],
-  WAITING: ['SUCCEEDED', 'CANCELLED', 'FAILED'],
+  WAITING: ['READY', 'SUCCEEDED', 'CANCELLED', 'FAILED'],
 };
 const runTransitions: Record<string, string[]> = {
   QUEUED: [

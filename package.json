@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "packageManager": "pnpm@10.24.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.15"
   },
   "scripts": {
     "dev:api": "tsx watch --env-file=.env apps/api/src/server.ts",
@@ -21,12 +21,20 @@
     "db:migrate": "prisma migrate deploy --schema packages/database/prisma/schema.prisma",
     "db:seed": "tsx --env-file=.env packages/database/prisma/seed.ts",
     "demo": "tsx scripts/demo.ts",
+    "demo:part2": "tsx --env-file-if-exists=.env scripts/demo-part2.ts",
     "benchmark": "tsx scripts/benchmark.ts",
+    "evaluate:ai": "tsx scripts/evaluate-ai.ts",
     "webhook:key": "tsx --env-file=.env scripts/webhook-key.ts",
     "docs:generate": "tsx scripts/generate-api-docs.ts",
     "postinstall": "pnpm db:generate"
   },
   "dependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/context-async-hooks": "3.1.2",
+    "@opentelemetry/core": "3.1.2",
+    "@opentelemetry/exporter-trace-otlp-http": "0.302.0",
+    "@opentelemetry/resources": "3.1.2",
+    "@opentelemetry/sdk-trace": "3.1.2",
     "@prisma/client": "6.19.3",
     "argon2": "0.44.0",
     "cors": "2.8.5",
@@ -36,6 +44,8 @@
     "helmet": "8.1.0",
     "ipaddr.js": "2.2.0",
     "jsonwebtoken": "9.0.3",
+    "pdfjs-dist": "6.5.438",
+    "pg": "8.22.0",
     "pino": "10.1.0",
     "swagger-ui-express": "5.0.1",
     "zod": "4.6.7"
@@ -47,6 +57,7 @@
     "@types/express": "5.0.5",
     "@types/jsonwebtoken": "9.0.10",
     "@types/node": "22.19.1",
+    "@types/pg": "8.20.0",
     "@types/supertest": "6.0.3",
     "@types/swagger-ui-express": "4.1.8",
     "@vitest/coverage-v8": "3.2.4",

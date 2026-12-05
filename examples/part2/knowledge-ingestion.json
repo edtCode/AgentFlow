@@ -1,0 +1,10 @@
+{
+  "name": "Part 2 knowledge ingestion",
+  "schemaVersion": 1,
+  "nodes": [
+    { "id": "start", "type": "manual_trigger" },
+    { "id": "ingest", "type": "knowledge_ingest", "timeoutMs": 120000 }
+  ],
+  "edges": [{ "source": "start", "target": "ingest" }],
+  "settings": { "timeoutMs": 300000 }
+}

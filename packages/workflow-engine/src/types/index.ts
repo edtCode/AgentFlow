@@ -8,6 +8,7 @@ export interface Run {
   input: Json;
   cancel_requested: boolean;
   deadline: Date;
+  traceparent?: string | null;
   definition: Workflow;
 }
 export interface NodeRun {
@@ -23,4 +24,5 @@ export interface NodeRun {
   fence: number;
   attempt: number;
   lease_until: Date | null;
+  waiting_kind?: 'APPROVAL' | null;
 }

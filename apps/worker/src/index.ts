@@ -3,18 +3,24 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { Engine } from '../../../packages/workflow-engine/src/index.js';
 import type { NodeResult } from '../../../packages/workflow-engine/src/registry/index.js';
 import { processSchedules } from '../../../packages/workflow-engine/src/triggers/index.js';
-import { createRegistry } from '../../../packages/integrations/src/index.js';
+import { createApplicationRegistry } from '../../../packages/integrations/src/index.js';
 import { config } from '../../../packages/shared/src/config.js';
 import { ExecutionError } from '../../../packages/shared/src/errors.js';
 import { logger } from '../../../packages/shared/src/logger.js';
 import { db } from '../../../packages/database/src/index.js';
+import {
+  inSpan,
+  startTelemetry,
+} from '../../../packages/shared/src/telemetry.js';
+import { expireUsageReservations } from '../../../packages/ai-engine/src/usage.js';
 async function main() {
   const c = config(),
     workerId = randomUUID();
   const engine = new Engine(
-    createRegistry(c.OUTBOUND_HOSTS.split(',').filter(Boolean)),
+    createApplicationRegistry(c.OUTBOUND_HOSTS.split(',').filter(Boolean)),
     { leaseMs: c.LEASE_MS },
   );
+  const stopTelemetry = startTelemetry('agentflow-worker');
   let stopping = false;
   const controllers = new Set<AbortController>();
   for (const signal of ['SIGINT', 'SIGTERM'])
@@ -67,7 +73,21 @@ async function main() {
           let result: NodeResult | undefined,
             failure: ExecutionError | undefined;
           try {
-            result = await engine.execute(claim, controller.signal);
+            result = await inSpan(
+              'workflow.task.execute',
+              {
+                'workflow.run.id': claim.run.id,
+                'workflow.node_run.id': claim.node.id,
+                'worker.id': workerId,
+                'task.attempt': claim.node.attempt,
+                'queue.wait_ms': Math.max(
+                  0,
+                  Date.now() - claim.node.available_at.getTime(),
+                ),
+              },
+              () => engine.execute(claim, controller.signal),
+              claim.run.traceparent,
+            );
           } catch (error) {
             const executor = engine.registry.get(definition.type);
             failure =
@@ -111,6 +131,7 @@ async function main() {
       try {
         await engine.recover();
         await processSchedules(engine);
+        await expireUsageReservations();
       } catch (error) {
         logger.error(
           {
@@ -132,6 +153,7 @@ async function main() {
     ...Array.from({ length: c.WORKER_CONCURRENCY }, consumer),
   ]);
   await db.$disconnect();
+  await stopTelemetry();
 }
 void main().catch((error: unknown) => {
   logger.fatal(

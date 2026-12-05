@@ -17,12 +17,15 @@ stateDiagram-v2
   RETRY_SCHEDULED --> READY
   RUNNING --> WAITING
   WAITING --> SUCCEEDED
+  WAITING --> READY
   RUNNING --> FAILED
   RUNNING --> REQUIRES_RECONCILIATION
 ```
 
 Additional transitions:
 
+- WAITING → READY only for an authorized, approved continuation; delay timers
+  retain WAITING → SUCCEEDED. Rejection and expiration fail an approval wait.
 - PENDING/READY/WAITING/RETRY_SCHEDULED → CANCELLED or FAILED.
 - RUNNING → CANCELLED only after the active attempt settles.
 - RUNNING → FAILED when permanent or retry budget exhausted.

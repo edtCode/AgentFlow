@@ -1,0 +1,99 @@
+{
+  "name": "Intelligent Invoice Processing",
+  "schemaVersion": 1,
+  "settings": { "timeoutMs": 3600000 },
+  "nodes": [
+    { "id": "start", "type": "manual_trigger" },
+    { "id": "text", "type": "document_text" },
+    {
+      "id": "extract",
+      "type": "information_extractor",
+      "config": {
+        "provider": "mock",
+        "model": "deterministic",
+        "prompt": "Extract the invoice number, vendor and total. Flag inconsistent totals.",
+        "mockResponse": "{\"number\":\"INV-42\",\"vendor\":\"VENDOR-1\",\"totalCents\":12500,\"inconsistent\":true}",
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "number": { "type": "string" },
+            "vendor": { "type": "string" },
+            "totalCents": { "type": "integer" },
+            "inconsistent": { "type": "boolean" }
+          },
+          "required": ["number", "vendor", "totalCents", "inconsistent"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "id": "vendor",
+      "type": "external_postgres",
+      "config": {
+        "mode": "mock",
+        "operation": "lookup_vendor",
+        "values": ["{{nodes.extract.output.data.vendor}}"]
+      }
+    },
+    {
+      "id": "validation",
+      "type": "json_transform",
+      "config": {
+        "mappings": {
+          "verified": "$.vendor.rows.0.verified",
+          "invoice": "$.extract.data"
+        }
+      }
+    },
+    {
+      "id": "verify",
+      "type": "condition",
+      "config": {
+        "condition": { "op": "eq", "path": "$.verified", "value": true }
+      }
+    },
+    {
+      "id": "discard",
+      "type": "json_transform",
+      "config": { "mappings": { "status": "unknown vendor" } }
+    },
+    {
+      "id": "reconcile",
+      "type": "condition",
+      "config": {
+        "condition": {
+          "op": "eq",
+          "path": "$.invoice.inconsistent",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "approve",
+      "type": "human_approval",
+      "config": { "label": "Approve the flagged synthetic invoice" }
+    },
+    {
+      "id": "persist",
+      "type": "database_operation",
+      "config": {
+        "operation": "upsert",
+        "key": "{{nodes.extract.output.data.number}}",
+        "value": "{{nodes.extract.output.data}}"
+      }
+    }
+  ],
+  "edges": [
+    { "source": "start", "target": "text" },
+    { "source": "text", "target": "extract" },
+    { "source": "extract", "target": "vendor" },
+    { "source": "vendor", "target": "validation" },
+    { "source": "extract", "target": "validation" },
+    { "source": "validation", "target": "verify" },
+    { "source": "verify", "target": "discard", "sourcePort": "false" },
+    { "source": "verify", "target": "reconcile", "sourcePort": "true" },
+    { "source": "reconcile", "target": "approve", "sourcePort": "true" },
+    { "source": "reconcile", "target": "persist", "sourcePort": "false" },
+    { "source": "approve", "target": "persist" }
+  ]
+}

@@ -1,6 +1,7 @@
 import type { Logger } from 'pino';
 import type { Json } from '../../../shared/src/schemas.js';
 import { ExecutionError } from '../../../shared/src/errors.js';
+import type { Tx } from '../../../database/src/index.js';
 export interface ExecutionContext {
   workspaceId: string;
   workflowId: string;
@@ -17,6 +18,7 @@ export interface ExecutionContext {
   logger: Logger;
   dependencies: Readonly<Record<string, Json>>;
   trigger: Json;
+  agentBudget?: { id: string; tokens: number; micros: bigint };
 }
 export interface NodeResult {
   output: Json;
@@ -25,6 +27,13 @@ export interface NodeResult {
   statistics?: Record<string, number>;
   /** Persisted timer continuation; no worker is retained while waiting. */
   resumeAt?: Date;
+  approval?: ApprovalRequest;
+}
+export interface ApprovalRequest {
+  key: string;
+  agentRunId?: string;
+  action: { id: string; version: number; parameters: Json; policy: string };
+  ttlMs: number;
 }
 export interface NodeExecutor<C = unknown> {
   readonly type: string;
@@ -40,6 +49,7 @@ export interface NodeExecutor<C = unknown> {
     context: ExecutionContext,
   ): Promise<NodeResult>;
   safeToRetry(config: C): boolean;
+  recoverySafe?(tx: Tx, nodeRunId: string): Promise<boolean>;
 }
 export class Registry {
   private readonly executors = new Map<string, NodeExecutor>();

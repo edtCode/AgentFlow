@@ -1,12 +1,16 @@
-# AgentFlow — Backend Part 1
+# AgentFlow — AI workflow backend
 
 A custom PostgreSQL-backed DAG workflow engine, Express API and independently
-runnable distributed worker. No orchestration framework, broker, frontend or AI
-provider is used. PostgreSQL owns execution state, task availability and leases.
+runnable distributed worker. PostgreSQL owns execution state, task availability,
+leases, approvals, knowledge and AI usage. There is no separate broker, vector
+database or frontend.
 
 ## Quick start
 
-Requirements: Node **22 LTS**, pnpm **10.24.0**, Docker with Compose.
+Requirements: current Node **22 LTS** patch (22.15+), pnpm **10.24.0**,
+Docker with Compose. Upgrading Part 1? See the
+[pgvector migration notes](docs/database-design.md) before touching an
+existing database volume.
 
 ```bash
 cp .env.example .env
@@ -51,6 +55,11 @@ API: `http://localhost:3000/api/v1`; Swagger: `/docs`; specification:
   skip propagation, retry budgets, heartbeats, fencing, recovery and cancellation.
 - Manual/HMAC webhook/persisted cron initiation, idempotency and event history.
 - Test suites, SQL migrations, examples, seed, Docker, CI, OpenAPI and Postman.
+- OpenAI and Gemini generation, schema validation, mock runs, workspace
+  encrypted credentials and transactional AI budget reservations.
+- Durable ingestion and pgvector retrieval, resumable agents, exact-action
+  approvals, GitHub/Slack/Resend/external PostgreSQL adapters.
+- Event replay and live SSE, analytics, optional Prometheus/Grafana and traces.
 
 This is a working foundation, **not a claim of production certification**.
 Read [verification and limitations](docs/testing.md) before deployment.
@@ -78,6 +87,21 @@ and inspect attempts/events. Delays are persisted: no worker stays occupied for
 the 15-second example delay. Automated recovery tests move database timestamps
 instead of waiting for wall-clock lease expiration.
 
+With `ACCESS_TOKEN` and `WORKSPACE_ID` set, run the synthetic Part 2 examples:
+
+```powershell
+pnpm demo:part2 support
+pnpm demo:part2 github
+pnpm demo:part2 invoice
+pnpm evaluate:ai
+```
+
+The GitHub demo uses the local `WEBHOOK_SECRET` to sign its synthetic event.
+Approve each printed exact action via REST, or set `DEMO_APPROVE=true` for
+synthetic runs. The examples do not invoke paid providers or modify external
+accounts. See [AI operations](docs/ai-operations.md) and the
+[frontend handoff](docs/frontend-handoff.md).
+
 ## Verify
 
 ```bash
@@ -91,7 +115,7 @@ pnpm build
 pnpm docs:generate
 ```
 
-`TEST_DATABASE_URL` may point at a **disposable PostgreSQL database** instead of
+`TEST_DATABASE_URL` may point at a **disposable PostgreSQL database with pgvector** instead of
 Testcontainers. Tests truncate their database. Never point it at development or
 production data. See [testing](docs/testing.md) for actual results.
 
@@ -119,7 +143,8 @@ production data. See [testing](docs/testing.md) for actual results.
 [Testing](docs/testing.md) · [Part 2 handoff](docs/backend-part-2-handoff.md)
 
 The synthetic workload command is `pnpm benchmark` with `API_URL`, `ACCESS_TOKEN`,
-`WORKSPACE_ID`, and `WORKER_COUNT`. Defaults: 1,000 runs × 10 tasks, initiation
-parallelism 10. It reports measured client latency and host details, not invented
+`WORKSPACE_ID`, and `WORKER_COUNT`. Defaults: 20 runs × 5 tasks, initiation
+parallelism 4. Opt into larger workloads with `RUNS`, `TASKS_PER_RUN`,
+`INITIATION_CONCURRENCY` and `BENCHMARK_TIMEOUT_MS`. It reports measured client latency and host details, not invented
 targets. Five workers, 10,000 tasks, 1,000 simultaneously active runs and p95
 under 200 ms remain engineering targets unless explicitly measured.

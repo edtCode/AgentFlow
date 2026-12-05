@@ -114,6 +114,7 @@ async function request(
   hosts: string[],
   target = new URL(config.url),
   redirects = 0,
+  bearer?: string,
 ): Promise<NodeResult> {
   for (const [k, v] of Object.entries(config.query))
     if (!redirects) target.searchParams.set(k, v);
@@ -135,6 +136,7 @@ async function request(
     : { ...config.headers };
   if (config.idempotencySupported && !redirects)
     headers['Idempotency-Key'] = context.idempotencyKey;
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
   const body =
     config.body === undefined ? undefined : JSON.stringify(config.body);
   if (body) headers['Content-Type'] = 'application/json';
@@ -159,6 +161,7 @@ async function request(
         if ([301, 302, 303, 307, 308].includes(status)) {
           res.resume();
           if (
+            bearer ||
             redirects >= 3 ||
             !res.headers.location ||
             config.method !== 'GET'
@@ -168,13 +171,17 @@ async function request(
             );
             return;
           }
-          request(
-            { ...config, headers: {}, query: {} },
-            context,
-            hosts,
-            new URL(res.headers.location, target),
-            redirects + 1,
-          ).then(resolve, reject);
+          try {
+            request(
+              { ...config, headers: {}, query: {} },
+              context,
+              hosts,
+              new URL(res.headers.location, target),
+              redirects + 1,
+            ).then(resolve, reject);
+          } catch {
+            reject(new ExecutionError('PERMANENT', 'Invalid redirect target'));
+          }
           return;
         }
         if (status >= 400) {
@@ -225,7 +232,13 @@ async function request(
             const data: unknown = res.headers['content-type']?.includes('json')
               ? JSON.parse(text)
               : text;
-            resolve({ output: boundedJson(data), metadata: { status } });
+            const output = boundedJson(data);
+            if (
+              bearer &&
+              (text.includes(bearer) || JSON.stringify(output).includes(bearer))
+            )
+              throw new Error('Secret in response');
+            resolve({ output, metadata: { status } });
           } catch {
             reject(
               new ExecutionError('PERMANENT', 'Invalid or oversized response'),
@@ -241,13 +254,35 @@ async function request(
       reject(
         new ExecutionError(
           safe ? 'RETRYABLE' : received ? 'UNCERTAIN' : 'UNCERTAIN',
-          error.message,
+          bearer ? 'HTTP connection failed' : error.message,
         ),
       ),
     );
     if (body) req.write(body);
     req.end();
   });
+}
+
+export function credentialedHttpGet(
+  config: z.output<typeof httpConfig>,
+  context: ExecutionContext,
+  hosts: string[],
+  bearer: string,
+) {
+  return request(
+    config,
+    {
+      ...context,
+      signal: AbortSignal.any([
+        context.signal,
+        AbortSignal.timeout(config.timeoutMs),
+      ]),
+    },
+    hosts,
+    new URL(config.url),
+    0,
+    bearer,
+  );
 }
 export function httpExecutor(
   hosts: string[],

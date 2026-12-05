@@ -126,6 +126,10 @@ remains Backend Part 1; Backend Part 2 was not started.
 
 ## Unverified and unresolved
 
+This section records the Part 1 checkpoint. See the
+[Part 2 checkpoint](backend-part-2-progress.md) for current implementation and
+verification.
+
 - Full containerized Compose build/startup of the API and worker, automatic
   Testcontainers database allocation, and GitHub Actions remain unverified. The
   local README path was exercised with the Compose PostgreSQL service, separate

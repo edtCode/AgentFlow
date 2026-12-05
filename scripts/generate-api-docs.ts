@@ -29,14 +29,63 @@ function body(path: string, method: string): Json | undefined {
     return { kind: 'webhook', config: {} };
   if (method === 'patch' && path.includes('/triggers/'))
     return { enabled: false };
+  if (path.includes('/github/webhooks/'))
+    return {
+      action: 'opened',
+      number: 42,
+      repository: { full_name: 'agentflow-fixtures/invoices' },
+      pull_request: { head: { sha: '0'.repeat(40) } },
+    };
   if (path.includes('/webhooks/')) return { customerId: 42 };
+  if (method === 'post' && path.endsWith('/credentials'))
+    return {
+      kind: 'openai',
+      name: 'AI provider',
+      workflowIds: ['{{workflowId}}'],
+      secret: { apiKey: '{{providerToken}}' },
+    };
+  if (method === 'put' && path.endsWith('/{credentialId}'))
+    return {
+      version: 1,
+      name: 'AI provider',
+      workflowIds: ['{{workflowId}}'],
+      secret: { apiKey: '{{providerToken}}' },
+    };
+  if (method === 'put' && path.endsWith('/ai-budget'))
+    return {
+      requestTokens: 32768,
+      nodeTokens: 131072,
+      workflowMicros: 0,
+      dailyMicros: 0,
+      concurrent: 4,
+    };
+  if (method === 'post' && path.endsWith('/knowledge-bases'))
+    return {
+      name: 'Shipping policies',
+      ingestionVersionId: '{{ingestionVersionId}}',
+      embedding: { provider: 'mock', model: 'hash-words-v1' },
+    };
+  if (method === 'patch' && path.endsWith('/{baseId}'))
+    return { name: 'Updated policy name' };
+  if (method === 'post' && path.endsWith('/documents'))
+    return {
+      filename: 'shipping.txt',
+      mediaType: 'text/plain',
+      contentBase64: 'RXhwcmVzcyBzaGlwcGluZyB0cmFja2luZw==',
+      metadata: { topic: 'shipping' },
+    };
+  if (path.endsWith('/search')) return { query: 'Express tracking', topK: 3 };
+  if (path.endsWith('/approve') || path.endsWith('/reject'))
+    return { digest: '{{approvalDigest}}', reason: 'Reviewed exact action' };
 }
 const items = Object.entries(openapi.paths).flatMap(([path, methods]) =>
   Object.keys(methods).map((method) => {
     const payload = body(path, method),
-      webhook = path.includes('/webhooks/');
+      github = path.includes('/github/webhooks/'),
+      webhook = path.includes('/webhooks/') && !github;
     const noauth =
       webhook ||
+      github ||
       path.startsWith('/health') ||
       /\/auth\/(register|login|refresh)$/.test(path);
     return {
@@ -45,6 +94,12 @@ const items = Object.entries(openapi.paths).flatMap(([path, methods]) =>
         method: method.toUpperCase(),
         header: [
           { key: 'Content-Type', value: 'application/json' },
+          ...(github
+            ? [{ key: 'X-Hub-Signature-256', value: '{{githubSignature}}' }]
+            : []),
+          ...(path.endsWith('/events/stream')
+            ? [{ key: 'Accept', value: 'text/event-stream' }]
+            : []),
           ...(path.endsWith('/execute') || path.endsWith('/retry')
             ? [{ key: 'Idempotency-Key', value: '{{$guid}}' }]
             : []),
@@ -61,7 +116,14 @@ const items = Object.entries(openapi.paths).flatMap(([path, methods]) =>
           : {
               type: 'bearer',
               bearer: [
-                { key: 'token', value: '{{accessToken}}', type: 'string' },
+                {
+                  key: 'token',
+                  value:
+                    path === '/metrics'
+                      ? '{{metricsToken}}'
+                      : '{{accessToken}}',
+                  type: 'string',
+                },
               ],
             },
         url: {
@@ -86,12 +148,28 @@ const items = Object.entries(openapi.paths).flatMap(([path, methods]) =>
           : 'See OpenAPI for schema and permissions. Configure collection variables before sending.',
       },
       event: [
+        ...(github
+          ? [
+              {
+                listen: 'prerequest',
+                script: {
+                  type: 'text/javascript',
+                  exec: [
+                    'const crypto = require("crypto-js");',
+                    'const raw = pm.variables.replaceIn(pm.request.body.raw);',
+                    'const signature = crypto.HmacSHA256(raw, pm.variables.get("githubWebhookSecret")).toString();',
+                    'pm.variables.set("githubSignature", "sha256=" + signature);',
+                  ],
+                },
+              },
+            ]
+          : []),
         {
           listen: 'test',
           script: {
             type: 'text/javascript',
             exec: [
-              'if (pm.response.code !== 204) {',
+              'if ((pm.response.headers.get("Content-Type") || "").includes("application/json")) {',
               '  const body = pm.response.json();',
               '  if (body.accessToken) pm.collectionVariables.set("accessToken", body.accessToken);',
               '  if (body.refreshToken) pm.collectionVariables.set("refreshToken", body.refreshToken);',
@@ -125,7 +203,7 @@ const items = Object.entries(openapi.paths).flatMap(([path, methods]) =>
 );
 const collection = {
   info: {
-    name: 'AgentFlow Part 1',
+    name: 'AgentFlow Backend',
     schema:
       'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
   },
@@ -146,6 +224,16 @@ const collection = {
       'webhookKey',
       'userId',
       'type',
+      'baseId',
+      'documentId',
+      'ingestionVersionId',
+      'credentialId',
+      'providerToken',
+      'agentId',
+      'approvalId',
+      'approvalDigest',
+      'githubWebhookSecret',
+      'metricsToken',
     ].map((key) => ({ key, value: '' })),
   ],
   item: items,

@@ -24,7 +24,8 @@ for API authorization. Database RLS is not implemented.
 
 - Outbound access is **deny-by-default**, exact-host allowlist only.
 - HTTPS port 443 only; URL credentials and inline credential/transport headers
-  are rejected. Secure credential injection is deferred to Part 2.
+  are rejected. Credentialed adapters resolve secrets on authorized server
+  paths without changing the generic HTTP node's header contract.
 - All DNS answers must be public unicast (including IPv4-mapped IPv6 checks).
 - Connections pin a validated address with a custom lookup callback; DNS is not
   consulted a second time by the connection, blocking DNS-rebinding bypass.
@@ -35,7 +36,7 @@ for API authorization. Database RLS is not implemented.
   provider idempotency support.
 
 Do not put sensitive values in graph configurations; they are visible to
-authorized workspace readers. Part 1 has no encrypted credential vault.
+authorized workspace readers. Use scoped `{id,version}` credential references.
 
 ## Webhooks
 
@@ -78,7 +79,14 @@ capacity and per-graph concurrency are checked transactionally.
   this API does not blindly trust forwarded client IPs.
 - Use dedicated application/migration database roles and rotate secrets.
 - Browser auth cookie/CSRF policy, MFA, email verification, password reset,
-  credential encryption and payload-level secret management are not included.
+  and arbitrary payload-level secret management are not included.
 - Persisted workflow input/output may be sensitive; apply database encryption,
   access controls, backup policy and retention appropriate to the deployment.
 - No formal penetration test or exhaustive SSRF audit has been performed.
+
+Credentials use AES-256-GCM with fresh nonces and associated workspace,
+credential, version and workflow-grant data. Approval decisions bind exact
+actions, use admin authorization and serialize with cancellation. Model and
+document content is untrusted and cannot add tools, change destinations or
+provide authorization claims. See [AI operations](ai-operations.md) for
+rotation, access policies, operational limitations and retention.

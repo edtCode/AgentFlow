@@ -67,6 +67,9 @@ export const authenticate: RequestHandler = async (req, res, next) => {
     >`SELECT * FROM refresh_sessions WHERE id=${payload.sid}::uuid AND user_id=${payload.sub}::uuid AND revoked_at IS NULL AND expires_at > now()`;
     if (!sessions.length) throw new Error('Revoked session');
     res.locals.userId = payload.sub;
+    res.locals.sessionId = payload.sid;
+    res.locals.accessExpiresAt =
+      typeof payload.exp === 'number' ? payload.exp * 1000 : Date.now();
     next();
   } catch (error) {
     if (

@@ -8,14 +8,14 @@ import {
   transaction,
   configureDatabase,
 } from '../../packages/database/src/index.js';
-import { createRegistry } from '../../packages/integrations/src/index.js';
+import { createApplicationRegistry } from '../../packages/integrations/src/index.js';
 import { Engine } from '../../packages/workflow-engine/src/index.js';
 import { basic } from '../fixtures/workflow.js';
 import type { Workflow } from '../../packages/shared/src/schemas.js';
 let container: StartedPostgreSqlContainer | undefined;
 export async function setup() {
   if (!process.env.TEST_DATABASE_URL) {
-    container = await new PostgreSqlContainer('postgres:16-alpine').start();
+    container = await new PostgreSqlContainer('pgvector/pgvector:pg16').start();
     process.env.TEST_DATABASE_URL = container.getConnectionUri();
   }
   process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
@@ -31,7 +31,7 @@ export async function setup() {
       '--schema',
       'packages/database/prisma/schema.prisma',
     ],
-    { env: process.env, stdio: 'pipe' },
+    { env: process.env, stdio: 'pipe', timeout: 30000 },
   );
   await db.$connect();
 }
@@ -61,5 +61,8 @@ export async function fixture(definition: Workflow = basic()) {
       versionId: versions[0]!.id,
     };
   });
-  return { ...result, engine: new Engine(createRegistry(), { leaseMs: 1000 }) };
+  return {
+    ...result,
+    engine: new Engine(createApplicationRegistry(), { leaseMs: 1000 }),
+  };
 }

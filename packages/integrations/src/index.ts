@@ -10,6 +10,45 @@ import { ExecutionError } from '../../shared/src/errors.js';
 import { transaction } from '../../database/src/index.js';
 import { httpExecutor } from './http/index.js';
 import { canonical } from '../../workflow-engine/src/retry/index.js';
+import { registerLlmNodes } from '../../ai-engine/src/llm/index.js';
+import { registerKnowledgeNodes } from '../../ai-engine/src/rag/index.js';
+import { registerAgentNodes } from '../../ai-engine/src/agents/index.js';
+import { createTools } from '../../ai-engine/src/agents/tools.js';
+import { github, githubNode } from './services/github.js';
+import { emailNode, slackNode } from './services/messages.js';
+import { postgresNode } from './services/postgres.js';
+import { credentialedHttpNode } from './services/http.js';
+
+export function integrationTools(hosts: string[]) {
+  const http = httpExecutor(hosts);
+  return createTools(
+    async (url, ctx) =>
+      (
+        await http.execute(
+          null,
+          http.validate({
+            url,
+            method: 'GET',
+            timeoutMs: 4500,
+            maxResponseBytes: 7000,
+          }),
+          ctx,
+        )
+      ).output,
+    ({ repository, pullNumber, credential }, body, ctx) =>
+      github(
+        {
+          mode: 'github',
+          operation: 'review',
+          repository,
+          pullNumber,
+          credential,
+          body,
+        },
+        ctx,
+      ),
+  );
+}
 type Rule =
   | { op: 'and' | 'or'; rules: Rule[] }
   | {
@@ -332,5 +371,18 @@ export function createRegistry(hosts: string[] = []) {
       },
     ),
   );
+  return r;
+}
+
+export function createApplicationRegistry(hosts: string[] = []) {
+  const r = createRegistry(hosts);
+  registerLlmNodes(r);
+  registerKnowledgeNodes(r);
+  registerAgentNodes(r, integrationTools(hosts));
+  r.register(githubNode())
+    .register(emailNode())
+    .register(slackNode())
+    .register(postgresNode(hosts))
+    .register(credentialedHttpNode(hosts));
   return r;
 }

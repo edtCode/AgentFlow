@@ -1,5 +1,15 @@
 import type { Json } from '../../../packages/shared/src/schemas.js';
-import { createRegistry } from '../../../packages/integrations/src/index.js';
+import { createApplicationRegistry } from '../../../packages/integrations/src/index.js';
+import { z } from 'zod';
+import { credentialCreate, credentialUpdate } from './credentials.js';
+import { approvalDecision } from './agents.js';
+import {
+  baseCreate,
+  baseUpdate,
+  documentUpload,
+  knowledgeSearch,
+} from './knowledge.js';
+import { budgetSchema } from '../../../packages/ai-engine/src/usage.js';
 const object = { type: 'object', additionalProperties: true };
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 function responseSchema(path: string, method: string): Json {
@@ -12,13 +22,33 @@ function responseSchema(path: string, method: string): Json {
   if (path.endsWith('/events')) return ref('EventPage');
   if (path.endsWith('/attempts')) return array('Attempt');
   if (path.endsWith('/nodes')) return array('NodeRun');
+  if (path.endsWith('/ai/providers')) return array('Provider');
+  if (path.endsWith('/tools')) return array('Tool');
+  if (path.includes('/agents/')) return ref('AgentSummary');
+  if (path.endsWith('/approvals')) return array('Approval');
+  if (path.includes('/approvals/')) return ref('Approval');
+  if (path.endsWith('/credentials') && method === 'get')
+    return array('CredentialMetadata');
+  if (path.includes('/credentials')) return ref('CredentialMetadata');
+  if (path.endsWith('/ai-budget')) return ref('BudgetStatus');
+  if (path.endsWith('/analytics')) return ref('Analytics');
+  if (path.endsWith('/search') && path.includes('/knowledge-bases/'))
+    return array('KnowledgeSource');
+  if (path.endsWith('/documents') && method === 'post')
+    return ref('DocumentAccepted');
+  if (path.endsWith('/documents') && method === 'get')
+    return array('KnowledgeDocument');
+  if (path.includes('/documents/')) return ref('KnowledgeDocument');
+  if (path.endsWith('/knowledge-bases') && method === 'get')
+    return array('KnowledgeBase');
+  if (path.includes('/knowledge-bases')) return ref('KnowledgeBase');
   if (path === '/node-types') return array('NodeType');
   if (path.startsWith('/node-types/')) return ref('NodeType');
   if (
     method === 'post' &&
     (path.endsWith('/execute') ||
       path.endsWith('/retry') ||
-      path.startsWith('/webhooks/'))
+      path.includes('/webhooks/'))
   )
     return ref('Initiation');
   if (method === 'get' && path.endsWith('/runs')) return array('Run');
@@ -94,21 +124,88 @@ const definitions: [string, string, string?][] = [
   ['get', '/node-types/{type}'],
   ['get', '/health/live'],
   ['get', '/health/ready'],
+  ['get', '/metrics'],
+  ['get', '/ai/providers'],
+  ['get', '/workspaces/{workspaceId}/credentials'],
+  ['post', '/workspaces/{workspaceId}/credentials', 'CredentialCreate'],
+  ['get', '/workspaces/{workspaceId}/credentials/{credentialId}'],
+  [
+    'put',
+    '/workspaces/{workspaceId}/credentials/{credentialId}',
+    'CredentialUpdate',
+  ],
+  ['post', '/workspaces/{workspaceId}/credentials/{credentialId}/revoke'],
+  ['delete', '/workspaces/{workspaceId}/credentials/{credentialId}'],
+  ['get', '/workspaces/{workspaceId}/ai-budget'],
+  ['put', '/workspaces/{workspaceId}/ai-budget', 'Budget'],
+  ['get', '/workspaces/{workspaceId}/knowledge-bases'],
+  ['post', '/workspaces/{workspaceId}/knowledge-bases', 'KnowledgeBaseCreate'],
+  ['get', '/workspaces/{workspaceId}/knowledge-bases/{baseId}'],
+  [
+    'patch',
+    '/workspaces/{workspaceId}/knowledge-bases/{baseId}',
+    'KnowledgeBaseUpdate',
+  ],
+  ['delete', '/workspaces/{workspaceId}/knowledge-bases/{baseId}'],
+  [
+    'post',
+    '/workspaces/{workspaceId}/knowledge-bases/{baseId}/search',
+    'KnowledgeSearch',
+  ],
+  ['get', '/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents'],
+  [
+    'post',
+    '/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents',
+    'DocumentUpload',
+  ],
+  [
+    'get',
+    '/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}',
+  ],
+  [
+    'delete',
+    '/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}',
+  ],
+  [
+    'post',
+    '/workspaces/{workspaceId}/knowledge-bases/{baseId}/documents/{documentId}/retry',
+  ],
+  ['get', '/workspaces/{workspaceId}/tools'],
+  ['get', '/workspaces/{workspaceId}/agents/{agentId}'],
+  ['get', '/workspaces/{workspaceId}/approvals'],
+  ['get', '/workspaces/{workspaceId}/approvals/{approvalId}'],
+  [
+    'post',
+    '/workspaces/{workspaceId}/approvals/{approvalId}/approve',
+    'ApprovalDecision',
+  ],
+  [
+    'post',
+    '/workspaces/{workspaceId}/approvals/{approvalId}/reject',
+    'ApprovalDecision',
+  ],
+  ['get', '/runs/{runId}/events/stream'],
+  ['get', '/workspaces/{workspaceId}/analytics'],
+  ['post', '/github/webhooks/{webhookId}', 'GitHubWebhook'],
 ];
 const paths: Record<string, Record<string, Json>> = {};
 for (const [method, path, body] of definitions) {
   const health = path.startsWith('/health');
+  const metrics = path === '/metrics';
+  const stream = path.endsWith('/events/stream');
+  const github = path.startsWith('/github/webhooks');
   const publicRoute =
     health ||
     ['/auth/register', '/auth/login', '/auth/refresh'].includes(path) ||
-    path.startsWith('/webhooks');
+    path.startsWith('/webhooks') ||
+    github;
   const parameters: Json[] = [...path.matchAll(/\{(\w+)\}/g)].map((m) => ({
     name: m[1]!,
     in: 'path',
     required: true,
     schema: { type: 'string' },
   }));
-  if (method === 'get')
+  if (method === 'get' && !stream && !metrics)
     parameters.push(
       {
         name: 'limit',
@@ -126,12 +223,32 @@ for (const [method, path, body] of definitions) {
         schema: { type: 'string', enum: ['asc', 'desc'], default: 'desc' },
       },
     );
-  if (path.endsWith('/events'))
+  if (path.endsWith('/events') || stream)
     parameters.push({
       name: 'after',
       in: 'query',
       schema: { type: 'string', pattern: '^[0-9]+$' },
     });
+  if (stream || github)
+    parameters.push({
+      name: stream ? 'Last-Event-ID' : 'X-Hub-Signature-256',
+      in: 'header',
+      required: github,
+      schema: { type: 'string' },
+    });
+  if (path.endsWith('/analytics'))
+    for (const name of ['from', 'to', 'workflowId'])
+      parameters.push({
+        name,
+        in: 'query',
+        schema: {
+          type: 'string',
+          format: name === 'workflowId' ? 'uuid' : 'date-time',
+        },
+      });
+  if (path.endsWith('/approvals'))
+    for (const name of ['status', 'runId'])
+      parameters.push({ name, in: 'query', schema: { type: 'string' } });
   if (path.endsWith('/runs'))
     parameters.push({
       name: 'status',
@@ -160,7 +277,8 @@ for (const [method, path, body] of definitions) {
     method === 'delete' || path === '/auth/logout'
       ? '204'
       : ['/execute', '/cancel', '/retry'].some((s) => path.endsWith(s)) ||
-          path.startsWith('/webhooks')
+          path.includes('/webhooks') ||
+          (method === 'post' && path.endsWith('/documents'))
         ? '202'
         : method === 'post' &&
             [
@@ -170,16 +288,22 @@ for (const [method, path, body] of definitions) {
               '/workflows',
               '/publish',
               '/triggers',
+              '/credentials',
+              '/knowledge-bases',
             ].some((s) => path.endsWith(s))
           ? '201'
           : '200';
-  const full = health ? path : `/api/v1${path}`;
+  const full = health || metrics ? path : `/api/v1${path}`;
   paths[full] ??= {};
   paths[full][method] = {
     operationId: `${method}_${path.replace(/\W+/g, '_')}`,
     summary: `${method.toUpperCase()} ${path}`,
     tags: [path.split('/')[1]!],
-    security: publicRoute ? [] : [{ bearerAuth: [] }],
+    security: publicRoute
+      ? []
+      : metrics
+        ? [{ metricsToken: [] }]
+        : [{ bearerAuth: [] }],
     parameters,
     ...(body
       ? {
@@ -196,7 +320,16 @@ for (const [method, path, body] of definitions) {
           ? {}
           : {
               content: {
-                'application/json': { schema: responseSchema(path, method) },
+                [stream
+                  ? 'text/event-stream'
+                  : metrics
+                    ? 'text/plain'
+                    : 'application/json']: {
+                  schema:
+                    stream || metrics
+                      ? { type: 'string' }
+                      : responseSchema(path, method),
+                },
               },
             }),
       },
@@ -209,6 +342,9 @@ for (const [method, path, body] of definitions) {
       '404': { description: 'Resource absent or inaccessible' },
       '409': { description: 'State or idempotency conflict' },
       '429': { description: 'Rate or resource limit' },
+      ...(github && {
+        '204': { description: 'Ignored signed event type or action' },
+      }),
     },
   };
 }
@@ -229,10 +365,14 @@ const entity = (p: Record<string, Json>): Json => ({
   properties: p,
   additionalProperties: true,
 });
+const schema = (s: z.ZodType) =>
+  z.toJSONSchema(s, { target: 'openapi-3.0', io: 'input' }) as Json;
+const text = { type: 'string' };
+const integer = { type: 'integer' };
 export const openapi = {
   openapi: '3.0.3',
   info: {
-    title: 'AgentFlow Backend Part 1',
+    title: 'AgentFlow Backend',
     version: '0.1.0',
     description:
       'Persisted DAG execution API. See docs/api-reference.md for data flow and webhook signing.',
@@ -241,8 +381,140 @@ export const openapi = {
   components: {
     securitySchemes: {
       bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      metricsToken: {
+        type: 'http',
+        scheme: 'bearer',
+        description: 'Operator METRICS_TOKEN',
+      },
     },
     schemas: {
+      CredentialCreate: schema(credentialCreate),
+      CredentialUpdate: schema(credentialUpdate),
+      CredentialMetadata: entity({
+        id,
+        workspaceId: id,
+        name: text,
+        kind: text,
+        workflowIds: { type: 'array', items: id },
+        version: integer,
+        keyVersion: text,
+        revokedAt: nullableTimestamp,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      }),
+      Budget: schema(budgetSchema),
+      BudgetStatus: {
+        allOf: [
+          ref('Budget'),
+          entity({ workspaceId: id, todayCommittedOrReservedMicros: text }),
+        ],
+      },
+      KnowledgeBaseCreate: schema(baseCreate),
+      KnowledgeBaseUpdate: schema(baseUpdate),
+      KnowledgeBase: entity({
+        id,
+        workspaceId: id,
+        versionId: id,
+        workflowId: id,
+        name: text,
+        provider: text,
+        model: text,
+        dimension: integer,
+        chunkSize: integer,
+        overlap: integer,
+        createdAt: timestamp,
+      }),
+      KnowledgeSearch: schema(knowledgeSearch),
+      DocumentUpload: schema(documentUpload),
+      KnowledgeDocument: entity({
+        id,
+        workspaceId: id,
+        baseId: id,
+        runId: id,
+        filename: text,
+        mediaType: text,
+        metadata: object,
+        version: integer,
+        indexedAt: nullableTimestamp,
+        run: entity({ status: text }),
+      }),
+      DocumentAccepted: entity({
+        document: ref('KnowledgeDocument'),
+        duplicate: { type: 'boolean' },
+      }),
+      KnowledgeSource: entity({
+        chunkId: id,
+        documentId: id,
+        version: integer,
+        filename: text,
+        page: { ...integer, nullable: true },
+        offset: integer,
+        text,
+        similarity: { type: 'number' },
+      }),
+      Provider: entity({
+        id: text,
+        models: { type: 'array', items: text },
+        text: { type: 'boolean' },
+        structured: { type: 'boolean' },
+        tools: text,
+      }),
+      Tool: entity({
+        id: text,
+        version: integer,
+        description: text,
+        effect: text,
+        approval: { type: 'boolean' },
+        timeoutMs: integer,
+        permission: text,
+        input: object,
+      }),
+      AgentSummary: entity({
+        id,
+        nodeRunId: id,
+        runId: id,
+        workspaceId: id,
+        iteration: integer,
+        activeMs: integer,
+        decisions: { type: 'array', items: object },
+        node: object,
+        usage: object,
+      }),
+      ApprovalDecision: schema(approvalDecision),
+      Approval: entity({
+        id,
+        workspaceId: id,
+        runId: id,
+        nodeRunId: id,
+        agentRunId: { ...id, nullable: true },
+        actionKey: text,
+        action: object,
+        digest: text,
+        status: text,
+        expiresAt: timestamp,
+        createdAt: timestamp,
+        decidedAt: nullableTimestamp,
+        decidedBy: { ...id, nullable: true },
+        reason: { ...text, nullable: true },
+      }),
+      Analytics: entity(
+        Object.fromEntries(
+          [
+            'execution',
+            'pending',
+            'nodes',
+            'usage',
+            'byModel',
+            'byWorkflow',
+          ].map((v) => [v, { type: 'array', items: object }]),
+        ),
+      ),
+      GitHubWebhook: entity({
+        action: text,
+        number: integer,
+        repository: entity({ full_name: text }),
+        pull_request: entity({ head: entity({ sha: text }) }),
+      }),
       Tokens: entity({
         accessToken: { type: 'string' },
         refreshToken: { type: 'string' },
@@ -579,7 +851,7 @@ export const openapi = {
       ),
     },
     'x-node-configs': Object.fromEntries(
-      createRegistry()
+      createApplicationRegistry()
         .list()
         .map((n) => [n.type, n.config]),
     ),

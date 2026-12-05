@@ -1,0 +1,138 @@
+{
+  "name": "AI Customer Support Automation",
+  "schemaVersion": 1,
+  "settings": { "timeoutMs": 3600000 },
+  "nodes": [
+    { "id": "start", "type": "manual_trigger" },
+    {
+      "id": "intent",
+      "type": "text_classifier",
+      "config": {
+        "provider": "mock",
+        "model": "deterministic",
+        "prompt": "Classify the customer's request.",
+        "mockResponse": "{\"intent\":\"shipping\"}",
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "type": "string",
+              "enum": ["shipping", "returns", "other"]
+            }
+          },
+          "required": ["intent"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "id": "order_id",
+      "type": "information_extractor",
+      "config": {
+        "provider": "mock",
+        "model": "deterministic",
+        "prompt": "Extract the order identifier from the request.",
+        "mockResponse": "{\"id\":\"ORD-1\"}",
+        "outputSchema": {
+          "type": "object",
+          "properties": { "id": { "type": "string" } },
+          "required": ["id"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "id": "order",
+      "type": "database_operation",
+      "config": {
+        "operation": "get",
+        "key": "{{nodes.order_id.output.data.id}}"
+      }
+    },
+    {
+      "id": "policy",
+      "type": "rag_response",
+      "config": {
+        "knowledgeBaseId": "17455365-3c83-42fd-919e-3852439ff12d",
+        "query": "{{trigger.input.question}}",
+        "search": { "minSimilarity": 0.2 },
+        "llm": {
+          "provider": "mock",
+          "model": "deterministic",
+          "prompt": "Ground the response in order and shipping policy evidence.",
+          "mockResponse": "Express shipping tracking is available once the parcel is dispatched."
+        }
+      }
+    },
+    {
+      "id": "grounded",
+      "type": "condition",
+      "config": {
+        "condition": { "op": "eq", "path": "$.status", "value": "ANSWERED" }
+      }
+    },
+    {
+      "id": "no_evidence",
+      "type": "json_transform",
+      "config": { "mappings": { "status": "needs evidence" } }
+    },
+    {
+      "id": "agent",
+      "type": "ai_agent",
+      "config": {
+        "llm": {
+          "provider": "mock",
+          "model": "deterministic",
+          "prompt": "Read the grounded response and prepare a customer reply."
+        },
+        "tools": [{ "name": "read_reply", "binding": { "type": "data_path" } }],
+        "mockDecisions": [
+          {
+            "kind": "tool",
+            "tool": "read_reply",
+            "payload": "{\"path\":\"$.answer.text\"}"
+          },
+          {
+            "kind": "final",
+            "tool": "",
+            "payload": "Express shipping tracking is available once the parcel is dispatched."
+          }
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "type": "condition",
+      "config": { "condition": { "op": "exists", "path": "$.answer" } }
+    },
+    {
+      "id": "approve",
+      "type": "human_approval",
+      "config": { "label": "Approve the outbound support reply" }
+    },
+    {
+      "id": "send",
+      "type": "email_send",
+      "config": {
+        "mode": "mock",
+        "from": "support@example.test",
+        "to": "customer@example.test",
+        "subject": "Shipping update",
+        "text": "{{nodes.agent.output.answer}}"
+      }
+    }
+  ],
+  "edges": [
+    { "source": "start", "target": "intent" },
+    { "source": "intent", "target": "order_id" },
+    { "source": "start", "target": "order_id" },
+    { "source": "order_id", "target": "order" },
+    { "source": "order", "target": "policy" },
+    { "source": "policy", "target": "grounded" },
+    { "source": "grounded", "target": "agent", "sourcePort": "true" },
+    { "source": "grounded", "target": "no_evidence", "sourcePort": "false" },
+    { "source": "agent", "target": "review" },
+    { "source": "review", "target": "approve", "sourcePort": "true" },
+    { "source": "approve", "target": "send" }
+  ]
+}

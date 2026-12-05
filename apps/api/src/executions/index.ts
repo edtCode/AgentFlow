@@ -11,7 +11,12 @@ import {
   authorizedWorkflow,
   idempotency,
 } from '../workflows/index.js';
-async function authorizedRun(id: string, user: string, minimum = 'VIEWER') {
+import { addExecutionStream, eventCursor, executionEvents } from './stream.js';
+export async function authorizedRun(
+  id: string,
+  user: string,
+  minimum = 'VIEWER',
+) {
   const rows = await db.$queryRaw<
     Run[]
   >`SELECT * FROM workflow_runs WHERE id=${uuid.parse(id)}::uuid`;
@@ -21,6 +26,7 @@ async function authorizedRun(id: string, user: string, minimum = 'VIEWER') {
 }
 export function executionRouter(engine: Engine) {
   const r = Router();
+  addExecutionStream(r, authorizedRun);
   for (const scope of ['workspaces', 'workflows'])
     r.get(`/${scope}/:id/runs`, async (req, res) => {
       const id = uuid.parse(req.params.id);
@@ -69,13 +75,8 @@ export function executionRouter(engine: Engine) {
       String(res.locals.userId),
     );
     const p = pagination(req);
-    const cursor = z
-      .string()
-      .regex(/^\d{1,19}$/)
-      .parse(req.query.after ?? '0');
-    const rows = await db.$queryRaw<
-      { id: bigint }[]
-    >`SELECT * FROM execution_events WHERE run_id=${run.id}::uuid AND id>${BigInt(cursor)} ORDER BY id LIMIT ${p.limit}`;
+    const cursor = eventCursor.parse(req.query.after ?? '0');
+    const rows = await executionEvents(run, cursor, p.limit);
     res.json({
       items: rows.map((v) => ({ ...v, id: String(v.id) })),
       nextCursor: rows.length ? String(rows.at(-1)!.id) : null,
