@@ -103,3 +103,65 @@ Reproduce with `pnpm install --frozen-lockfile`, `pnpm db:generate`,
 `pnpm lint`, `pnpm build` and `pnpm format:check`. Use Testcontainers or a
 disposable pgvector database for the database suites; never use the
 development database. See `docs/frontend-handoff.md` for the live setup.
+
+## Gemini smoke-test preparation — 2026-12-05
+
+- With prior authorization, started the existing PostgreSQL service using its
+  existing volume and applied the four additive Part 2 migrations. PostgreSQL
+  16.16 and pgvector 0.8.7 are ready; existing rows were not deleted. The
+  temporary API passed live and readiness checks.
+- Verified the local credential keyring is configured without displaying its
+  key material. Added only the Gemini tariff below to the ignored `.env`. The
+  user created encrypted Gemini credential
+  `9e776550-9213-492d-91aa-370856d2b786` (version 1); API metadata confirms it
+  is active and granted to both smoke workflows. The key was not read or
+  displayed.
+- Created dedicated workspace
+  `387ac093-bd9e-44fa-96ed-114bba455ded`, limited to one concurrent run and
+  four total runs. AI limits are 8,192 estimated tokens/request, 16,384
+  estimated tokens/node, one concurrent reservation, USD 0.005/run and
+  USD 0.005/day. The agent has a USD 0.0025 and 4,096-token budget.
+- API-validated and published version 2 of both workflows, with all node retry
+  limits set to one attempt so authentication, quota and budget failures do
+  not trigger repeated provider requests:
+  - Text and structured output:
+    `de86c1a7-d26f-4caa-8f55-eb85cdc10af2`; version 2 contains two Gemini
+    configurations, one plain-text request (48 output tokens maximum) and one
+    schema-constrained JSON request (64 maximum).
+  - Read-only agent:
+    `a3a5cb60-87ed-4c88-a7e0-16f73813cf18`; version 2 contains one Gemini
+    configuration, at most two decisions (96 output tokens each), and only
+    the `data_path` read tool bound.
+- Selected stable `gemini-3.5-flash-lite`. Google's current model page lists
+  structured outputs and free-tier input/output as free of charge. The user
+  confirmed AI Studio showed Free-tier quota remaining and no paid billing.
+  The local tariff is set to the current standard paid equivalent ($0.30 input
+  and $2.50 output per million tokens, represented as 300,000 and 2,500,000)
+  for conservative AgentFlow estimates.
+- API liveness (`status=ok`) and readiness (`status=ready`) passed; readiness
+  successfully queried PostgreSQL. The PostgreSQL Compose service is running.
+  No pre-existing worker process was detected. A temporary worker started and
+  processed the isolated budget-guard run, then was stopped; the user-started
+  API and PostgreSQL services were preserved.
+- The zero-budget preflight run failed as expected with
+  `AI_BUDGET_EXCEEDED` on its first node attempt. Its sibling was cancelled;
+  no `ai_usage` row was written, confirming rejection before provider dispatch.
+  The workspace budget was restored to USD 0.005/run and USD 0.005/day.
+- After final user authorization, the text/structured workflow run
+  `ebac0ad7-6ad3-4eaa-8c4c-c04d23365859` succeeded. Plain text was generated,
+  and structured output passed runtime validation with `status=ok`. Two
+  persistent Gemini usage rows reported 67/6 and 65/28 input/output tokens;
+  estimated costs were 36 and 90 micros, respectively.
+- The read-only agent run
+  `66d88e74-c221-49b9-bef2-4619c863555e` selected and completed its sole
+  `read_probe` tool (`data_path`) using one successful Gemini request
+  (200/33 input/output tokens; 143 micros estimated cost). The next decision
+  was blocked before dispatch with `AI_AGENT_BUDGET_EXCEEDED`; the agent had no
+  final answer. The failure occurred on attempt 1 with no retry. In total,
+  three Gemini requests were dispatched, estimated at 269 micros ($0.000269)
+  by AgentFlow; reservations totalled 1,987 micros. No provider invoice was
+  independently queried.
+- No embedding or RAG provider call was made. Budget enforcement passed the
+  zero-budget pre-dispatch test. The temporary worker was stopped; the
+  user-started API and PostgreSQL services were preserved. No full regression
+  suite was run; Prettier passed on this progress document.
