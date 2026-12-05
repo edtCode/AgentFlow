@@ -40,11 +40,11 @@ and no existing development database was used or modified.
 
 ## Verification run for this review
 
-| Command | Result |
-| --- | --- |
-| `pnpm exec vitest run tests/integration/ai.test.ts tests/integration/knowledge-agents.test.ts` | 2 files, 13 tests passed; isolated Testcontainers databases |
-| `pnpm exec vitest run tests/unit/credentials-usage.test.ts tests/unit/documents.test.ts tests/unit/llm.test.ts` | 3 files, 8 tests passed |
-| `pnpm typecheck` | Passed |
+| Command                                                                                                         | Result                                                      |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `pnpm exec vitest run tests/integration/ai.test.ts tests/integration/knowledge-agents.test.ts`                  | 2 files, 13 tests passed; isolated Testcontainers databases |
+| `pnpm exec vitest run tests/unit/credentials-usage.test.ts tests/unit/documents.test.ts tests/unit/llm.test.ts` | 3 files, 8 tests passed                                     |
+| `pnpm typecheck`                                                                                                | Passed                                                      |
 
 These are targeted checks, not a rerun of coverage, benchmark, or full-suite
 verification. The integration cases cover credentials and reservations,
