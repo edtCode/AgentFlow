@@ -127,7 +127,10 @@ async function main() {
     const workflow = await publish(support);
     id = identity.parse(
       await api(`/workflows/${workflow.id}/execute`, 'POST', {
-        input: { question: 'Express shipping tracking for order ORD-1' },
+        input: {
+          question: 'Express shipping tracking for order ORD-1',
+          customerEmail: 'customer@example.test',
+        },
       }),
     ).id;
   } else if (scenario === 'github') {

@@ -163,4 +163,4 @@ Code locations: `apps/api/src/` (routes), `apps/worker/src/index.ts` (worker),
 (generation, retrieval and agents), `packages/integrations/src/` (nodes and
 transport), `packages/database/prisma/` (persistence). Verification and
 remaining work are tracked in [Backend Part 2 progress](backend-part-2-progress.md).
-No frontend implementation is included.
+The web implementation is described in the [full-stack handoff](full-stack-handoff.md).

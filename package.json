@@ -7,6 +7,13 @@
     "node": ">=22.15"
   },
   "scripts": {
+    "dev:web": "pnpm --filter @agentflow/web dev",
+    "build:web": "pnpm --filter @agentflow/web build",
+    "typecheck:web": "pnpm --filter @agentflow/web typecheck",
+    "lint:web": "eslint apps/web",
+    "test:web": "pnpm --filter @agentflow/web test",
+    "test:e2e": "tsx scripts/web-e2e.ts",
+    "generate:web-api": "pnpm --filter @agentflow/web generate:api",
     "dev:api": "tsx watch --env-file=.env apps/api/src/server.ts",
     "dev:worker": "tsx watch --env-file=.env apps/worker/src/index.ts",
     "build": "tsc -p tsconfig.build.json",

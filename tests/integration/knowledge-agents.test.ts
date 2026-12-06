@@ -285,7 +285,10 @@ it('runs all three published examples, including a signed duplicate-safe GitHub 
                 'Invoice INV-42. Vendor VENDOR-1. Total: 125 USD.',
               ).toString('base64'),
             }
-          : { question: 'Express shipping tracking for ORD-1' };
+          : {
+              question: 'Express shipping tracking for ORD-1',
+              customerEmail: 'customer@example.test',
+            };
       runId = (
         await api
           .post(`/api/v1/workflows/${w.body.id}/execute`)

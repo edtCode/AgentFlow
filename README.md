@@ -1,9 +1,9 @@
-# AgentFlow — AI workflow backend
+# AgentFlow — AI workflow automation
 
-A custom PostgreSQL-backed DAG workflow engine, Express API and independently
-runnable distributed worker. PostgreSQL owns execution state, task availability,
-leases, approvals, knowledge and AI usage. There is no separate broker, vector
-database or frontend.
+A visual workflow editor and execution console backed by a custom DAG engine,
+an Express API, and independent workers. PostgreSQL owns execution state, task
+availability, leases, approvals, knowledge and AI usage. There is no separate
+broker or vector database.
 
 ## Quick start
 
@@ -12,21 +12,30 @@ Docker with Compose. Upgrading Part 1? See the
 [pgvector migration notes](docs/database-design.md) before touching an
 existing database volume.
 
-```bash
-cp .env.example .env
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 # Set independent random JWT_SECRET and WEBHOOK_SECRET (32+ characters).
-# Set SEED_PASSWORD to a development-only password (12+ characters).
+# Optional: set SEED_PASSWORD if you want the seed account and sample workflows.
 pnpm install --frozen-lockfile
-docker compose up -d postgres
+docker compose up -d --wait postgres
 pnpm db:migrate
-pnpm db:seed
+# Optional, with SEED_PASSWORD configured: pnpm db:seed
 pnpm dev:api
 # Another terminal:
 pnpm dev:worker
+# Another terminal:
+pnpm dev:web
 ```
 
-On Windows PowerShell use `Copy-Item .env.example .env`. If pnpm is absent,
-prefix commands with `npx --yes pnpm@10.24.0`.
+Open **http://localhost:5173** and register or sign in. The Vite dev server proxies
+`/api` to port 3000; reuse a compatible API already running there. Browser
+sessions are memory-only, so refreshing the page requires sign-in. If pnpm is
+absent, prefix commands with `npx --yes pnpm@10.24.0`.
+
+Start with **Templates → Conditional routing** for a run with no external
+dependencies, or import and publish **Knowledge ingestion** to try mock retrieval.
+See the [full-stack handoff](docs/full-stack-handoff.md) for the flagship templates,
+public API configuration, browser tests and deployment.
 
 Containerized:
 
@@ -113,11 +122,19 @@ pnpm test:integration       # Docker/Testcontainers; destructive ONLY to test DB
 pnpm exec vitest run --coverage
 pnpm build
 pnpm docs:generate
+pnpm typecheck:web
+pnpm lint:web
+pnpm test:web
+pnpm build:web
+pnpm --filter @agentflow/web exec playwright install chromium --only-shell
+pnpm test:e2e
 ```
 
 `TEST_DATABASE_URL` may point at a **disposable PostgreSQL database with pgvector** instead of
 Testcontainers. Tests truncate their database. Never point it at development or
 production data. See [testing](docs/testing.md) for actual results.
+The web browser runner always provisions a fresh pgvector container and starts
+its own API and worker; it does not use `TEST_DATABASE_URL` or the dev database.
 
 ## Code map
 
@@ -132,6 +149,7 @@ production data. See [testing](docs/testing.md) for actual results.
 | Persisted cron scheduler                      | `packages/workflow-engine/src/triggers/index.ts`      |
 | Worker concurrency/heartbeat/shutdown         | `apps/worker/src/index.ts`                            |
 | REST routes and authorization                 | `apps/api/src/`                                       |
+| Web editor, execution console and settings    | `apps/web/src/`                                       |
 | Schema, constraints and partial indexes       | `packages/database/prisma/`                           |
 
 ## Documentation
