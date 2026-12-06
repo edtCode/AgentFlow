@@ -4,7 +4,13 @@
 
 AgentFlow lets a team build workflows as directed graphs, publish immutable versions, and execute them through independent workers. PostgreSQL is both the system of record and durable task queue: it stores workflow runs, task leases, retries, approvals, knowledge documents, and events. The React application provides a visual editor and execution console; an Express API handles authorization and commands.
 
-> Portfolio project, version 0.3.0. This repository demonstrates production-minded engineering patterns; it is not a production certification or hosted service.
+> Portfolio project, version 0.3.0. The restricted demo is hosted and has been live-tested; it is not a production certification.
+
+**Live demo:** [AgentFlow](https://agentflowfrontend.vercel.app/).
+
+> The hosted demo uses restricted access and mock AI providers.
+> Demo access is available upon request.
+> Initial loading may be slow due to free-tier cold starts.
 
 ## The problem
 
@@ -33,6 +39,8 @@ Automation often becomes a collection of fragile scripts: progress disappears on
 | Verification        | Vitest, Supertest, Testcontainers, React Testing Library, Playwright, GitHub Actions                 |
 
 ## Architecture
+
+The deployed portfolio uses Vercel Hobby for the SPA, a Render Free Docker web service for the API and one supervised worker process, and Neon PostgreSQL with pgvector for durable state. The diagram below shows the underlying execution architecture, which also supports separate workers.
 
 ```mermaid
 flowchart LR
@@ -134,12 +142,12 @@ More detail: [architecture](docs/architecture.md), [execution model](docs/execut
 The latest repository verification records report:
 
 - **Backend:** 98 Vitest tests passed (60 unit, 38 database-dependent); workflow-engine coverage was 98.84% lines and 90.93% branches, and AI-engine coverage was 88.52% lines and 73.03% branches.
-- **Frontend:** 11 unit/component checks and 3 Playwright scenarios passed against a production preview and disposable pgvector database. Support, GitHub review, and invoice synthetic CLI demos each reached `SUCCEEDED`.
+- **Frontend:** 11 unit/component checks and all six Playwright scenarios passed in the full-stack acceptance review against isolated infrastructure; support, GitHub review, and invoice synthetic CLI demos each reached `SUCCEEDED`.
 - **Static/build checks:** TypeScript, ESLint, formatting, backend build, frontend build, API documentation generation, and the recorded production dependency audit passed.
 - **Workflow evaluation:** 58 scripted/mock cases passed their documented schema, retrieval, tool-contract, authorization-input, and pricing checks. These evaluate deterministic contracts, not model quality.
 - **Database:** migration installation/upgrade, PostgreSQL locking/concurrency, worker process, and recovery tests used disposable databases/containers.
 
-GitHub Actions workflows are configured for backend and frontend verification on pushes and pull requests. **Remote GitHub Actions results are not recorded as verified** in the project handoff; see [backend verification](docs/backend-part-2-progress.md) and [frontend verification](docs/frontend-progress.md) for scope and environment notes. These results are reproducible local records, not a claim that every external provider, crash condition, or deployment configuration has been tested.
+GitHub Actions runs backend and frontend verification on pushes and pull requests. A prior deployment-branch run passed both workflows; the latest frontend run passed, while the latest backend run failed on supervisor lint. This change fixes that lint issue locally; its next remote run has not yet occurred. See [full-stack acceptance](docs/full-stack-acceptance-review.md), [backend verification](docs/backend-part-2-progress.md), and [frontend verification](docs/frontend-progress.md) for scope and limitations. The owner reports the hosted deployment was live-tested. A separate local 512 MiB container smoke verified a mock run, login and SSE against disposable PostgreSQL.
 
 ## Run locally
 
@@ -225,7 +233,8 @@ tests/              Unit, integration, concurrency, recovery tests
 
 ## Known limitations
 
-- This is a portfolio project, not a hosted service or production certification. Public deployment remains gated by documented security and operations work; see the [deployment guide](docs/deployment-guide.md).
+- This restricted portfolio demo is not certified for unrestricted production use; see the [deployment guide](docs/deployment-guide.md) and [production security](docs/production-security.md).
+- Render Free spins down after 15 minutes without inbound traffic and may take about a minute to restart. The worker stops with the web service, so scheduled and queued work can be delayed. Its filesystem is ephemeral. Neon Free has usage limits and can scale compute to zero; Vercel Hobby is for personal, non-commercial use and has usage limits. See [Render](https://render.com/docs/free), [Neon](https://neon.com/blog/new-usage-based-pricing), and [Vercel](https://vercel.com/docs/plans/hobby).
 - Delivery is at least once. External systems may complete an action even when AgentFlow cannot confirm it; reconciliation and provider-specific idempotency are required.
 - Real provider pricing is locally estimated from configured tariffs, not an invoice; remote work may continue after local cancellation. No live provider call is required for the demos.
 - PDF handling extracts existing text only; OCR and full parser isolation are absent. RAG citations identify retrieved sources but do not prove every generated claim.

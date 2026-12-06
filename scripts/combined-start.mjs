@@ -1,4 +1,6 @@
 import { spawn } from 'node:child_process';
+import process from 'node:process';
+import { clearTimeout, setTimeout } from 'node:timers';
 
 const children = [
   spawn(process.execPath, ['dist/apps/api/src/server.js'], {
