@@ -28,4 +28,3 @@ jobs:
         with:
           name: playwright-results
           path: apps/web/test-results/
-
