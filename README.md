@@ -1,168 +1,246 @@
-# AgentFlow — AI workflow automation
+# AgentFlow
 
-A visual workflow editor and execution console backed by a custom DAG engine,
-an Express API, and independent workers. PostgreSQL owns execution state, task
-availability, leases, approvals, knowledge and AI usage. There is no separate
-broker or vector database.
+**A durable, human-aware workflow engine for AI and ordinary business automation.**
 
-## Quick start
+AgentFlow lets a team build workflows as directed graphs, publish immutable versions, and execute them through independent workers. PostgreSQL is both the system of record and durable task queue: it stores workflow runs, task leases, retries, approvals, knowledge documents, and events. The React application provides a visual editor and execution console; an Express API handles authorization and commands.
 
-Requirements: current Node **22 LTS** patch (22.15+), pnpm **10.24.0**,
-Docker with Compose. Upgrading Part 1? See the
-[pgvector migration notes](docs/database-design.md) before touching an
-existing database volume.
+> Portfolio project, version 0.3.0. This repository demonstrates production-minded engineering patterns; it is not a production certification or hosted service.
+
+## The problem
+
+Automation often becomes a collection of fragile scripts: progress disappears on restart, parallel work is hard to coordinate, retries can repeat side effects, and AI output can take consequential actions without a clear review point. AgentFlow explores how to make those concerns explicit in one inspectable system: durable execution, bounded AI agents, workspace authorization, and human approval of an exact proposed action.
+
+## Highlights
+
+- **Visual workflow authoring:** edit node graphs, validate drafts, and publish immutable versions.
+- **Durable distributed execution:** independent workers claim PostgreSQL-backed tasks with leases and fencing; dependency decisions and downstream release commit atomically.
+- **Failure handling:** persisted retries and delays, heartbeats, cancellation, lease recovery, and reconciliation for uncertain external side effects.
+- **Safe data flow:** typed whole-value references, bounded JSON, graph validation, workspace-scoped records, and allowlisted HTTPS with DNS/TLS checks.
+- **AI workflows:** structured generation and extraction, deterministic mock providers, pgvector retrieval with source citations, and bounded resumable agents.
+- **Human oversight:** durable approvals suspend a run without holding a worker. Approval is bound to a digest of the exact action and scope.
+- **Operational visibility:** persisted run history and events, authenticated resumable SSE, analytics, optional Prometheus metrics and OpenTelemetry traces.
+- **Security foundations:** Argon2id passwords, rotating refresh tokens, workspace roles, encrypted credentials, provider budget reservations, and audit events.
+
+## Technology
+
+| Layer               | Technologies                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| Web                 | React 19, TypeScript, Vite, React Flow, TanStack Query, Zustand, Tailwind CSS, Radix UI              |
+| API                 | Node.js 22 LTS, Express 5, TypeScript, Zod, OpenAPI                                                  |
+| Workflow runtime    | TypeScript DAG validation, registry-based executors, independent Node.js workers                     |
+| Persistence         | PostgreSQL 16, Prisma 6, SQL migrations, pgvector                                                    |
+| AI and integrations | OpenAI and Gemini adapters, deterministic mock provider, GitHub/Slack/Resend and PostgreSQL adapters |
+| Verification        | Vitest, Supertest, Testcontainers, React Testing Library, Playwright, GitHub Actions                 |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  User[User] --> Web[React SPA<br/>visual editor and run console]
+  Web -->|REST + authenticated SSE| API[Express API]
+  Hook[Signed webhook] --> API
+  API -->|authorize, publish, initiate| PG[(PostgreSQL 16<br/>pgvector + durable queue)]
+  W1[Worker process] <-->|claim, lease, commit| PG
+  WN[Worker process N] <-->|claim, lease, commit| PG
+  W1 --> Registry[Executor registry]
+  WN --> Registry
+  Registry --> AI[AI adapters<br/>mock / OpenAI / Gemini]
+  Registry --> Ext[Allowlisted integrations]
+  API -->|events and snapshots| Web
+```
+
+The API and workers are separate processes in the same application architecture. They coordinate through PostgreSQL; the project does not require a separate broker or vector database. PostgreSQL remains authoritative for execution state.
+
+### Workflow execution lifecycle
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant API
+  participant DB as PostgreSQL
+  participant Worker
+  participant Executor
+  User->>API: Execute published version + idempotency key
+  API->>DB: Lock workspace; create run, nodes, events
+  DB-->>API: Commit
+  API-->>User: Accepted + run ID
+  Worker->>DB: Claim ready task; create attempt and lease
+  DB-->>Worker: Immutable workflow version + task
+  Worker->>Executor: Execute outside transaction
+  Executor-->>Worker: Result, delay, approval, or failure
+  Worker->>DB: Verify lease/fence; commit result and dependency decisions
+  DB-->>Worker: Commit
+  Note over DB,Worker: Recovery reclaims expired leases; retries and timers are persisted
+```
+
+### AI agents and human approval
+
+```mermaid
+flowchart LR
+  Input[Workflow input] --> Agent[Bounded AI agent]
+  Agent -->|structured decision| Gate{Authorized tool?}
+  Gate -->|read or transactional record write| Tool[Scoped tool executor]
+  Tool --> Checkpoint[(Persist checkpoint)]
+  Checkpoint --> Agent
+  Gate -->|proposes action configured for review| Action[Immutable action + digest]
+  Action --> Wait[(Persist approval; release worker)]
+  Wait --> Reviewer[Human reviews exact action]
+  Reviewer -->|approve| Recheck[Recheck scope, digest and grant]
+  Reviewer -->|reject / expire| Stop[Settle run]
+  Recheck --> Resume[Resume durable run]
+  Resume --> External[Integration executor]
+  External -->|uncertain outcome| Reconcile[Reconciliation state]
+```
+
+Agents have bounded steps and persist decisions/checkpoints, not hidden model reasoning. Approval resumption checks the immutable action; a worker is not held while a person reviews it. External writes can still have uncertain outcomes, so the system exposes reconciliation instead of claiming exactly-once delivery.
+
+## Screenshots
+
+Replace these placeholders with screenshots captured from the application. Use synthetic data and redact credentials, tokens, email addresses, and other personal information.
+
+| View                               | Screenshot placeholder                                                                       |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| Workflow editor                    | Capture the visual workflow editor (`docs/images/workflow-editor.png`).                      |
+| Run history and live execution     | Capture a run with persisted status and events (`docs/images/run-history.png`).              |
+| Approval detail                    | Capture the exact action shown for review (`docs/images/approval-detail.png`).               |
+| Knowledge retrieval with citations | Capture mock retrieval results and source citations (`docs/images/knowledge-citations.png`). |
+
+## Three flagship demonstrations
+
+The shipped scenarios use deterministic mock providers and synthetic input; they do not require paid AI calls or write to external services in their mock form.
+
+1. **Customer support** — classify a request, look up a sample order, ground a reply in a selected knowledge base, prepare an email action, pause for approval, and continue through the mock email node. Populate a mock knowledge base before running; see [frontend handoff](docs/full-stack-handoff.md).
+2. **GitHub code review** — consume a synthetic signed webhook event, gather mock pull request/check data, draft review text, require approval, and use the mock review adapter.
+3. **Invoice processing** — extract structured fields from synthetic invoice text, check a mock vendor record, route inconsistent totals through human approval, and persist the result in workspace records.
+
+The repository also includes a knowledge-ingestion workflow. It processes bounded text/Markdown or text-based PDF uploads into pgvector-backed chunks. PDF OCR is not implemented.
+
+## Engineering challenges and solutions
+
+| Challenge                                                                   | Implemented approach                                                                                                                      |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Multiple workers must not execute the same logical task concurrently        | PostgreSQL transactions, `SKIP LOCKED` claims, leases, heartbeats, and fencing tokens reject stale completions.                           |
+| A node result and its downstream readiness must not disagree                | Persist output, events, and dependency decisions in one transaction; integration tests inject a downstream-event failure.                 |
+| Parallel branches, joins, and conditional paths need deterministic outcomes | Persisted dependency states and explicit merge policies; graph validation rejects cycles, unreachable nodes, and invalid references.      |
+| Restart-safe waits and retries                                              | Delays, retry times, attempts, and leases are stored in PostgreSQL and recovered by workers.                                              |
+| AI-generated action needs human control                                     | Agent decisions are bounded and checkpointed; approval binds scope and exact action to a digest, then rechecks before resuming.           |
+| Untrusted workflow inputs could target internal services                    | Bounded values, hostname allowlists, DNS/TLS checks, redirect rejection, and restricted operation catalogs.                               |
+| AI usage and secrets need controls                                          | Encrypted workspace credentials and transactional budget reservations guard provider dispatch; mock mode supports repeatable local demos. |
+
+More detail: [architecture](docs/architecture.md), [execution model](docs/execution-model.md), [failure recovery](docs/failure-recovery.md), [security](docs/security.md), and [AI operations](docs/ai-operations.md).
+
+## Automated verification and CI
+
+The latest repository verification records report:
+
+- **Backend:** 98 Vitest tests passed (60 unit, 38 database-dependent); workflow-engine coverage was 98.84% lines and 90.93% branches, and AI-engine coverage was 88.52% lines and 73.03% branches.
+- **Frontend:** 11 unit/component checks and 3 Playwright scenarios passed against a production preview and disposable pgvector database. Support, GitHub review, and invoice synthetic CLI demos each reached `SUCCEEDED`.
+- **Static/build checks:** TypeScript, ESLint, formatting, backend build, frontend build, API documentation generation, and the recorded production dependency audit passed.
+- **Workflow evaluation:** 58 scripted/mock cases passed their documented schema, retrieval, tool-contract, authorization-input, and pricing checks. These evaluate deterministic contracts, not model quality.
+- **Database:** migration installation/upgrade, PostgreSQL locking/concurrency, worker process, and recovery tests used disposable databases/containers.
+
+GitHub Actions workflows are configured for backend and frontend verification on pushes and pull requests. **Remote GitHub Actions results are not recorded as verified** in the project handoff; see [backend verification](docs/backend-part-2-progress.md) and [frontend verification](docs/frontend-progress.md) for scope and environment notes. These results are reproducible local records, not a claim that every external provider, crash condition, or deployment configuration has been tested.
+
+## Run locally
+
+### Requirements
+
+- Node.js 22 LTS (22.15 or later)
+- pnpm 10.24.0
+- Docker with Compose, for PostgreSQL 16 with pgvector
+
+From the repository root (PowerShell):
 
 ```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
-# Set independent random JWT_SECRET and WEBHOOK_SECRET (32+ characters).
-# Optional: set SEED_PASSWORD if you want the seed account and sample workflows.
+# Set distinct random JWT_SECRET and WEBHOOK_SECRET values (at least 32 characters).
+# Optional: set SEED_PASSWORD to create the development seed user and examples.
 pnpm install --frozen-lockfile
 docker compose up -d --wait postgres
 pnpm db:migrate
-# Optional, with SEED_PASSWORD configured: pnpm db:seed
+# Optional, after configuring SEED_PASSWORD:
+pnpm db:seed
+```
+
+In three terminals, start the API, worker, and web app:
+
+```powershell
 pnpm dev:api
-# Another terminal:
+```
+
+```powershell
 pnpm dev:worker
-# Another terminal:
+```
+
+```powershell
 pnpm dev:web
 ```
 
-Open **http://localhost:5173** and register or sign in. The Vite dev server proxies
-`/api` to port 3000; reuse a compatible API already running there. Browser
-sessions are memory-only, so refreshing the page requires sign-in. If pnpm is
-absent, prefix commands with `npx --yes pnpm@10.24.0`.
+Open [http://localhost:5173](http://localhost:5173) and register or sign in. The Vite server proxies `/api` to the API on port 3000. Registration works in local development mode. Start with **Templates → Conditional routing** for a complete workflow without external dependencies. To explore AI paths, use mock mode; support also needs a populated mock knowledge base. API docs are at `http://localhost:3000/docs`; readiness is `http://localhost:3000/health/ready`.
 
-Start with **Templates → Conditional routing** for a run with no external
-dependencies, or import and publish **Knowledge ingestion** to try mock retrieval.
-See the [full-stack handoff](docs/full-stack-handoff.md) for the flagship templates,
-public API configuration, browser tests and deployment.
-
-Containerized:
+The Compose alternative starts PostgreSQL, one controlled migration job, API, and worker:
 
 ```bash
 docker compose up --build --scale worker=3
 ```
 
-Compose starts a single migration job after PostgreSQL becomes healthy, then
-starts the API and workers. Prisma migration advisory locking also protects
-concurrent migration invocations. Seed explicitly; production startup never
-creates a default account. Local PostgreSQL credentials in Compose are
-**development defaults**, not production secrets.
+Compose's local database credentials are development defaults, not production secrets. See the [deployment guide](docs/deployment-guide.md) before adapting this setup for a hosted environment.
 
-API: `http://localhost:3000/api/v1`; Swagger: `/docs`; specification:
-`/openapi.json`. Health: `/health/live`, `/health/ready`.
-
-## What is implemented
-
-- Argon2id passwords, short-lived access JWTs, hashed rotating refresh tokens,
-  replay-family revocation, session-aware access validation and logout.
-- Workspaces and OWNER/ADMIN/MEMBER/VIEWER authorization, last-owner protection.
-- Editable drafts, graph validation and database-protected immutable versions.
-- Nine registry-based node types: manual, webhook and schedule triggers; HTTP,
-  transform, condition, merge, durable delay and restricted database operations.
-- PostgreSQL queue, transactional downstream release, parallel branches,
-  skip propagation, retry budgets, heartbeats, fencing, recovery and cancellation.
-- Manual/HMAC webhook/persisted cron initiation, idempotency and event history.
-- Test suites, SQL migrations, examples, seed, Docker, CI, OpenAPI and Postman.
-- OpenAI and Gemini generation, schema validation, mock runs, workspace
-  encrypted credentials and transactional AI budget reservations.
-- Durable ingestion and pgvector retrieval, resumable agents, exact-action
-  approvals, GitHub/Slack/Resend/external PostgreSQL adapters.
-- Event replay and live SSE, analytics, optional Prometheus/Grafana and traces.
-
-This is a working foundation, **not a claim of production certification**.
-Read [verification and limitations](docs/testing.md) before deployment.
-
-## Run an example
-
-Log in with the seed email/password using `POST /api/v1/auth/login`, set
-`ACCESS_TOKEN` and `WORKSPACE_ID` in your shell, then:
-
-```bash
-pnpm demo examples/workflows/03-conditional.json
-```
-
-The conditional example needs no external network. The other examples use
-`mock.agentflow.example`, an intentionally non-resolving fixture hostname.
-Deploy `scripts/mock-https.ts` on a controlled **public HTTPS** destination with a
-valid certificate, replace the fixture host, and add that exact host to
-`OUTBOUND_HOSTS`. It returns deterministic data and two 503 responses per
-`X-Demo-Key` for `/flaky`. Do not disable TLS or private-address protection to run
-a demo. Mock credentials: `MOCK_TLS_KEY`, `MOCK_TLS_CERT`, optional `MOCK_PORT`;
-start with `pnpm exec tsx scripts/mock-https.ts`.
-
-For a crash demonstration, stop a worker while a task owns a lease, restart it
-and inspect attempts/events. Delays are persisted: no worker stays occupied for
-the 15-second example delay. Automated recovery tests move database timestamps
-instead of waiting for wall-clock lease expiration.
-
-With `ACCESS_TOKEN` and `WORKSPACE_ID` set, run the synthetic Part 2 examples:
-
-```powershell
-pnpm demo:part2 support
-pnpm demo:part2 github
-pnpm demo:part2 invoice
-pnpm evaluate:ai
-```
-
-The GitHub demo uses the local `WEBHOOK_SECRET` to sign its synthetic event.
-Approve each printed exact action via REST, or set `DEMO_APPROVE=true` for
-synthetic runs. The examples do not invoke paid providers or modify external
-accounts. See [AI operations](docs/ai-operations.md) and the
-[frontend handoff](docs/frontend-handoff.md).
-
-## Verify
+### Useful checks
 
 ```bash
 pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm test:integration       # Docker/Testcontainers; destructive ONLY to test DB
-pnpm exec vitest run --coverage
+pnpm test:integration
+pnpm test:coverage
 pnpm build
-pnpm docs:generate
 pnpm typecheck:web
 pnpm lint:web
 pnpm test:web
 pnpm build:web
-pnpm --filter @agentflow/web exec playwright install chromium --only-shell
 pnpm test:e2e
 ```
 
-`TEST_DATABASE_URL` may point at a **disposable PostgreSQL database with pgvector** instead of
-Testcontainers. Tests truncate their database. Never point it at development or
-production data. See [testing](docs/testing.md) for actual results.
-The web browser runner always provisions a fresh pgvector container and starts
-its own API and worker; it does not use `TEST_DATABASE_URL` or the dev database.
+Integration and browser tests use disposable PostgreSQL/Testcontainers resources and may truncate their configured **test** database. Never point `TEST_DATABASE_URL` at development or production data. See [testing](docs/testing.md) for actual evidence and limits.
 
-## Code map
+## Project structure
 
-| Concern                                       | Location                                              |
-| --------------------------------------------- | ----------------------------------------------------- |
-| Graph algorithms and publishing validation    | `packages/workflow-engine/src/graph/index.ts`         |
-| Queue claiming, completion, retries, recovery | `packages/workflow-engine/src/index.ts`               |
-| Persisted dependency and run-status decisions | `packages/workflow-engine/src/scheduler/index.ts`     |
-| Transition rules                              | `packages/workflow-engine/src/state-machine/index.ts` |
-| Registry/context contract                     | `packages/workflow-engine/src/registry/index.ts`      |
-| Node executors and safe HTTPS                 | `packages/integrations/src/`                          |
-| Persisted cron scheduler                      | `packages/workflow-engine/src/triggers/index.ts`      |
-| Worker concurrency/heartbeat/shutdown         | `apps/worker/src/index.ts`                            |
-| REST routes and authorization                 | `apps/api/src/`                                       |
-| Web editor, execution console and settings    | `apps/web/src/`                                       |
-| Schema, constraints and partial indexes       | `packages/database/prisma/`                           |
+```text
+apps/
+  api/              Express REST/SSE API and authorization
+  worker/           Independent durable task worker
+  web/              React/Vite editor and execution console
+packages/
+  workflow-engine/  DAG validation, queue, scheduler, recovery
+  integrations/     Registry executors and external adapters
+  ai-engine/        Providers, usage, retrieval, agents
+  database/         Prisma schema, SQL migrations, seed
+  shared/           Shared validation, config, contracts
+examples/           Workflow JSON examples
+docs/               Architecture, operations, verification, deployment
+tests/              Unit, integration, concurrency, recovery tests
+```
 
-## Documentation
+## Known limitations
 
-[Architecture](docs/architecture.md) · [Database/ERD](docs/database-design.md) ·
-[API](docs/api-reference.md) · [Execution](docs/execution-model.md) ·
-[Queue](docs/task-queue.md) · [States](docs/state-machine.md) ·
-[Recovery](docs/failure-recovery.md) · [Security](docs/security.md) ·
-[Testing](docs/testing.md) · [Part 2 handoff](docs/backend-part-2-handoff.md)
+- This is a portfolio project, not a hosted service or production certification. Public deployment remains gated by documented security and operations work; see the [deployment guide](docs/deployment-guide.md).
+- Delivery is at least once. External systems may complete an action even when AgentFlow cannot confirm it; reconciliation and provider-specific idempotency are required.
+- Real provider pricing is locally estimated from configured tariffs, not an invoice; remote work may continue after local cancellation. No live provider call is required for the demos.
+- PDF handling extracts existing text only; OCR and full parser isolation are absent. RAG citations identify retrieved sources but do not prove every generated claim.
+- There is no automatic retention purge or operator reconciliation-resolution flow. Production monitoring deployment, broad load testing, real external-provider contracts, and exhaustive crash/security campaigns remain unverified.
+- Analytics and queue fairness have documented limits; benchmark results are a small synthetic workload and must not be extrapolated to larger targets.
+- Browser session tokens live in tab memory, so refreshing requires signing in again.
 
-The synthetic workload command is `pnpm benchmark` with `API_URL`, `ACCESS_TOKEN`,
-`WORKSPACE_ID`, and `WORKER_COUNT`. Defaults: 20 runs × 5 tasks, initiation
-parallelism 4. Opt into larger workloads with `RUNS`, `TASKS_PER_RUN`,
-`INITIATION_CONCURRENCY` and `BENCHMARK_TIMEOUT_MS`. It reports measured client latency and host details, not invented
-targets. Five workers, 10,000 tasks, 1,000 simultaneously active runs and p95
-under 200 ms remain engineering targets unless explicitly measured.
+## Technical documentation
+
+- [Architecture and design decisions](docs/architecture.md)
+- [Database schema and migrations](docs/database-design.md)
+- [Execution lifecycle and data passing](docs/execution-model.md)
+- [Queue, retries, and recovery](docs/task-queue.md) · [failure recovery](docs/failure-recovery.md) · [state machine](docs/state-machine.md)
+- [API reference](docs/api-reference.md) · [OpenAPI specification](docs/openapi.json)
+- [Security model](docs/security.md) · [AI operations and integrations](docs/ai-operations.md)
+- [Verification methods and limitations](docs/testing.md)
+- [Backend results](docs/backend-part-2-progress.md) · [frontend results](docs/frontend-progress.md)
+- [Full-stack handoff](docs/full-stack-handoff.md) · [deployment preparation](docs/deployment-guide.md)
