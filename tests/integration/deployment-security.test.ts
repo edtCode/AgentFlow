@@ -23,28 +23,41 @@ beforeEach(reset);
 afterAll(teardown);
 afterEach(() => vi.unstubAllEnvs());
 
+const demoKey = 'test-only-demo-access-key-1234567890';
+
 it('closes restricted registration and serializes demo workspace and run admission', async () => {
+  vi.stubEnv('AGENTFLOW_DEPLOYMENT_MODE', 'local');
   const engine = new Engine(createApplicationRegistry());
-  const api = request(createApp(engine));
-  const registered = await api
+  const localApi = request(createApp(engine));
+  const registered = await localApi
     .post('/api/v1/auth/register')
     .send({ email: 'demo@example.test', password: 'test-only-password-270' })
     .expect(201);
-  const other = await api
+  const other = await localApi
     .post('/api/v1/auth/register')
     .send({ email: 'other@example.test', password: 'test-only-password-270' })
     .expect(201);
   const token = `Bearer ${registered.body.accessToken}`;
   vi.stubEnv('AGENTFLOW_DEPLOYMENT_MODE', 'demo');
+  vi.stubEnv('DEMO_ACCESS_KEY', demoKey);
+  const api = request(createApp(engine));
+  await api.get('/api/v1/node-types').set('Authorization', token).expect(403);
+  await api
+    .get('/api/v1/node-types')
+    .set('X-Demo-Key', 'wrong')
+    .set('Authorization', token)
+    .expect(403);
+  await api.get('/api/v1/workspaces').set('X-Demo-Key', demoKey).expect(401);
   await api
     .post('/api/v1/auth/register')
+    .set('X-Demo-Key', demoKey)
     .send({ email: 'second@example.test', password: 'test-only-password-270' })
     .expect(403);
   const created = await Promise.all(
     [1, 2].map(() =>
       api
         .post('/api/v1/workspaces')
-        .set('Authorization', token)
+        .set({ Authorization: token, 'X-Demo-Key': demoKey })
         .send({ name: 'Demo' }),
     ),
   );
@@ -52,24 +65,30 @@ it('closes restricted registration and serializes demo workspace and run admissi
   const workspaceId = created.find((r) => r.status === 201)!.body.id;
   await api
     .get(`/api/v1/workspaces/${workspaceId}`)
-    .set('Authorization', `Bearer ${other.body.accessToken}`)
+    .set({
+      Authorization: `Bearer ${other.body.accessToken}`,
+      'X-Demo-Key': demoKey,
+    })
     .expect(404);
-  await api.get(`/api/v1/workspaces/${workspaceId}`).expect(401);
+  await api
+    .get(`/api/v1/workspaces/${workspaceId}`)
+    .set('X-Demo-Key', demoKey)
+    .expect(401);
   await api
     .patch(`/api/v1/workspaces/${workspaceId}`)
-    .set('Authorization', token)
+    .set({ Authorization: token, 'X-Demo-Key': demoKey })
     .send({ maxRuns: 10000 })
     .expect(403);
   await api
     .post(`/api/v1/workspaces/${workspaceId}/credentials`)
-    .set('Authorization', token)
+    .set({ Authorization: token, 'X-Demo-Key': demoKey })
     .send({})
     .expect(403);
   const workflows = await Promise.all(
     Array.from({ length: 6 }, () =>
       api
         .post(`/api/v1/workspaces/${workspaceId}/workflows`)
-        .set('Authorization', token)
+        .set({ Authorization: token, 'X-Demo-Key': demoKey })
         .send(basic()),
     ),
   );
@@ -78,7 +97,7 @@ it('closes restricted registration and serializes demo workspace and run admissi
   const workflowId = workflows.find((r) => r.status === 201)!.body.id;
   const version = await api
     .post(`/api/v1/workflows/${workflowId}/publish`)
-    .set('Authorization', token)
+    .set({ Authorization: token, 'X-Demo-Key': demoKey })
     .send({})
     .expect(201);
   const runs = await Promise.all(
@@ -110,7 +129,7 @@ it('closes restricted registration and serializes demo workspace and run admissi
   ).rejects.toMatchObject({ code: 'DEMO_DAILY_RUN_LIMIT' });
   await api
     .post(`/api/v1/runs/${stored.id}/retry`)
-    .set('Authorization', token)
+    .set({ Authorization: token, 'X-Demo-Key': demoKey })
     .send({ acknowledgeSideEffects: true })
     .expect(429);
   const webhook = await db.trigger.create({
@@ -159,8 +178,10 @@ it('does not use spoofed forwarded addresses to bypass auth throttling', async (
 });
 
 it('enforces knowledge-base and document limits for mock ingestion', async () => {
-  const api = request(createApp(new Engine(createApplicationRegistry())));
-  const account = await api
+  vi.stubEnv('AGENTFLOW_DEPLOYMENT_MODE', 'local');
+  const engine = new Engine(createApplicationRegistry());
+  const localApi = request(createApp(engine));
+  const account = await localApi
     .post('/api/v1/auth/register')
     .send({
       email: 'knowledge@example.test',
@@ -169,9 +190,11 @@ it('enforces knowledge-base and document limits for mock ingestion', async () =>
     .expect(201);
   const auth = `Bearer ${account.body.accessToken}`;
   vi.stubEnv('AGENTFLOW_DEPLOYMENT_MODE', 'demo');
+  vi.stubEnv('DEMO_ACCESS_KEY', demoKey);
+  const api = request(createApp(engine));
   const workspace = await api
     .post('/api/v1/workspaces')
-    .set('Authorization', auth)
+    .set({ Authorization: auth, 'X-Demo-Key': demoKey })
     .send({ name: 'Knowledge' })
     .expect(201);
   const root = `/api/v1/workspaces/${workspace.body.id}`;
@@ -180,12 +203,12 @@ it('enforces knowledge-base and document limits for mock ingestion', async () =>
   );
   const workflow = await api
     .post(`${root}/workflows`)
-    .set('Authorization', auth)
+    .set({ Authorization: auth, 'X-Demo-Key': demoKey })
     .send(definition)
     .expect(201);
   const version = await api
     .post(`/api/v1/workflows/${workflow.body.id}/publish`)
-    .set('Authorization', auth)
+    .set({ Authorization: auth, 'X-Demo-Key': demoKey })
     .send({})
     .expect(201);
   const base = {
@@ -195,7 +218,10 @@ it('enforces knowledge-base and document limits for mock ingestion', async () =>
   };
   const results = await Promise.all(
     Array.from({ length: 3 }, () =>
-      api.post(`${root}/knowledge-bases`).set('Authorization', auth).send(base),
+      api
+        .post(`${root}/knowledge-bases`)
+        .set({ Authorization: auth, 'X-Demo-Key': demoKey })
+        .send(base),
     ),
   );
   expect(results.filter((r) => r.status === 201)).toHaveLength(2);
@@ -204,7 +230,7 @@ it('enforces knowledge-base and document limits for mock ingestion', async () =>
   for (let i = 0; i < 5; i++) {
     const response = await api
       .post(`${root}/knowledge-bases/${baseId}/documents`)
-      .set('Authorization', auth)
+      .set({ Authorization: auth, 'X-Demo-Key': demoKey })
       .send({
         filename: `doc${i}.txt`,
         mediaType: 'text/plain',
@@ -219,7 +245,7 @@ it('enforces knowledge-base and document limits for mock ingestion', async () =>
   }
   await api
     .post(`${root}/knowledge-bases/${baseId}/documents`)
-    .set('Authorization', auth)
+    .set({ Authorization: auth, 'X-Demo-Key': demoKey })
     .send({
       filename: 'overflow.txt',
       mediaType: 'text/plain',
@@ -230,6 +256,7 @@ it('enforces knowledge-base and document limits for mock ingestion', async () =>
 });
 
 it('rejects unsafe previously published versions at demo admission', async () => {
+  vi.stubEnv('AGENTFLOW_DEPLOYMENT_MODE', 'local');
   const engine = new Engine(createApplicationRegistry(['example.com']));
   const api = request(createApp(engine));
   const account = await api
@@ -259,6 +286,7 @@ it('rejects unsafe previously published versions at demo admission', async () =>
     .send({})
     .expect(201);
   vi.stubEnv('AGENTFLOW_DEPLOYMENT_MODE', 'demo');
+  vi.stubEnv('DEMO_ACCESS_KEY', demoKey);
   await expect(
     engine.start(version.body.id, {}, 'legacy-run'),
   ).rejects.toMatchObject({ code: 'DEMO_POLICY' });
