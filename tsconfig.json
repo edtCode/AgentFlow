@@ -13,6 +13,7 @@
     "rootDir": ".",
     "sourceMap": true
   },
+  "exclude": ["apps/web"],
   "include": [
     "apps/**/*.ts",
     "packages/**/*.ts",

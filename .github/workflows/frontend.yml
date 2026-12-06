@@ -1,0 +1,30 @@
+﻿name: Frontend verification
+on: [push, pull_request]
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.24.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm generate:web-api
+      - run: git diff --exit-code -- apps/web/src/lib/openapi.ts
+      - run: pnpm typecheck:web
+      - run: pnpm lint:web
+      - run: pnpm format:check
+      - run: pnpm test:web
+      - run: pnpm build:web
+      - run: pnpm --filter @agentflow/web exec playwright install --with-deps chromium --only-shell
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: apps/web/test-results/

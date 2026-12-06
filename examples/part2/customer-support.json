@@ -106,6 +106,18 @@
       "config": { "condition": { "op": "exists", "path": "$.answer" } }
     },
     {
+      "id": "prepare_reply",
+      "type": "json_transform",
+      "config": {
+        "mappings": {
+          "to": "{{trigger.input.customerEmail}}",
+          "from": "support@example.test",
+          "subject": "Shipping update",
+          "text": "{{nodes.agent.output.answer}}"
+        }
+      }
+    },
+    {
       "id": "approve",
       "type": "human_approval",
       "config": { "label": "Approve the outbound support reply" }
@@ -116,9 +128,9 @@
       "config": {
         "mode": "mock",
         "from": "support@example.test",
-        "to": "customer@example.test",
+        "to": "{{nodes.approve.output.to}}",
         "subject": "Shipping update",
-        "text": "{{nodes.agent.output.answer}}"
+        "text": "{{nodes.approve.output.text}}"
       }
     }
   ],
@@ -132,7 +144,8 @@
     { "source": "grounded", "target": "agent", "sourcePort": "true" },
     { "source": "grounded", "target": "no_evidence", "sourcePort": "false" },
     { "source": "agent", "target": "review" },
-    { "source": "review", "target": "approve", "sourcePort": "true" },
+    { "source": "review", "target": "prepare_reply", "sourcePort": "true" },
+    { "source": "prepare_reply", "target": "approve" },
     { "source": "approve", "target": "send" }
   ]
 }
