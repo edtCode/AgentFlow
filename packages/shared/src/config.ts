@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { limits } from './limits.js';
+import { deploymentMode } from './deployment.js';
 export const envSchema = z
   .object({
     DATABASE_URL: z.string().url(),
@@ -19,6 +20,7 @@ export const envSchema = z
     'Heartbeat must be less than half the lease',
   );
 export function config() {
+  deploymentMode();
   limits();
   return envSchema.parse(process.env);
 }

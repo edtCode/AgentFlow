@@ -5,6 +5,7 @@ import { uuid } from '../../../../packages/shared/src/schemas.js';
 import { AppError } from '../../../../packages/shared/src/errors.js';
 import { membership } from '../auth/index.js';
 import { pagination } from '../middleware/pagination.js';
+import { isDemo } from '../../../../packages/shared/src/deployment.js';
 const name = z.object({ name: z.string().min(1).max(200) }).strict();
 const roleSchema = z.enum(['OWNER', 'ADMIN', 'MEMBER', 'VIEWER']);
 export function workspaceRouter() {
@@ -12,6 +13,13 @@ export function workspaceRouter() {
   r.post('/', async (req, res) => {
     const body = name.parse(req.body);
     const result = await transaction(async (tx) => {
+      if (isDemo()) {
+        await tx.$queryRaw`SELECT id FROM users WHERE id=${String(res.locals.userId)}::uuid FOR UPDATE`;
+        const count = await tx.workspaceMember.count({
+          where: { userId: String(res.locals.userId) },
+        });
+        if (count >= 1) throw new AppError(429, 'DEMO_WORKSPACE_LIMIT');
+      }
       const w = await tx.workspace.create({ data: body });
       await tx.$executeRaw`INSERT INTO workspace_members VALUES (${w.id}::uuid,${String(res.locals.userId)}::uuid,'OWNER')`;
       return w;
@@ -39,6 +47,8 @@ export function workspaceRouter() {
       })
       .strict()
       .parse(req.body);
+    if (isDemo() && (b.concurrency !== undefined || b.maxRuns !== undefined))
+      throw new AppError(403, 'DEMO_POLICY');
     const role = await membership(db, id, String(res.locals.userId), 'ADMIN');
     if (
       (b.concurrency !== undefined || b.maxRuns !== undefined) &&
@@ -56,6 +66,7 @@ export function workspaceRouter() {
     );
   });
   r.post('/:workspaceId/members', async (req, res) => {
+    if (isDemo()) throw new AppError(403, 'DEMO_POLICY');
     const id = uuid.parse(req.params.workspaceId);
     const b = z.object({ userId: uuid, role: roleSchema }).parse(req.body);
     await transaction(async (tx) => {
@@ -70,6 +81,7 @@ export function workspaceRouter() {
   });
   for (const method of ['patch', 'delete'] as const)
     r[method]('/:workspaceId/members/:userId', async (req, res) => {
+      if (isDemo()) throw new AppError(403, 'DEMO_POLICY');
       const id = uuid.parse(req.params.workspaceId),
         target = uuid.parse(req.params.userId);
       const newRole =

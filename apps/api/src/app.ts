@@ -37,6 +37,7 @@ export function createApp(
 ) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', false);
   app.use(helmet(), cors({ origin: config().CORS_ORIGIN }));
   app.get('/openapi.json', (_req, res) => res.json(openapi));
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));

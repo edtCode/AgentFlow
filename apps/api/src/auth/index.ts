@@ -3,6 +3,7 @@ import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
 import { Router, type RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { deploymentMode } from '../../../../packages/shared/src/deployment.js';
 import { z } from 'zod';
 import {
   db,
@@ -92,6 +93,8 @@ export function authRouter() {
     }),
   );
   r.post('/register', async (req, res) => {
+    if (deploymentMode() !== 'local')
+      throw new AppError(403, 'REGISTRATION_DISABLED');
     const c = credentials.parse(req.body);
     const passwordHash = await argon2.hash(c.password, {
       type: argon2.argon2id,

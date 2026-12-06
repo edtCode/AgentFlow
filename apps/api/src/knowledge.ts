@@ -17,6 +17,7 @@ import type { Engine } from '../../../packages/workflow-engine/src/index.js';
 import { terminal } from '../../../packages/workflow-engine/src/state-machine/index.js';
 import { membership } from './auth/index.js';
 import { pagination } from './middleware/pagination.js';
+import { isDemo } from '../../../packages/shared/src/deployment.js';
 
 const collection = '/workspaces/:workspaceId/knowledge-bases';
 const resource = `${collection}/:baseId`;
@@ -89,9 +90,16 @@ export function knowledgeRouter(engine: Engine) {
     const workspaceId = uuid.parse(req.params.workspaceId);
     const userId = String(res.locals.userId);
     const body = baseCreate.parse(req.body);
+    if (isDemo() && body.embedding.provider !== 'mock')
+      throw new AppError(403, 'DEMO_POLICY');
     const row = await transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM workspaces WHERE id=${workspaceId}::uuid FOR UPDATE`;
       await membership(tx, workspaceId, userId, 'ADMIN');
+      if (
+        isDemo() &&
+        (await tx.knowledgeBase.count({ where: { workspaceId } })) >= 2
+      )
+        throw new AppError(429, 'DEMO_KNOWLEDGE_BASE_LIMIT');
       const version = await tx.workflowVersion.findFirst({
         where: {
           id: body.ingestionVersionId,
@@ -216,7 +224,7 @@ export function knowledgeRouter(engine: Engine) {
       if (
         (await tx.knowledgeDocument.count({
           where: { baseId, workspaceId },
-        })) >= 1000
+        })) >= (isDemo() ? 5 : 1000)
       )
         throw new AppError(429, 'KNOWLEDGE_DOCUMENT_LIMIT');
       const id = randomUUID();
