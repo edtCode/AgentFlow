@@ -12,6 +12,7 @@ ENV NODE_ENV=production
 COPY --from=build --chown=node:node /app/package.json ./package.json
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/scripts/combined-start.mjs ./scripts/combined-start.mjs
 COPY --from=build --chown=node:node /app/packages/database/prisma ./packages/database/prisma
 USER node
 CMD ["node", "dist/apps/api/src/server.js"]

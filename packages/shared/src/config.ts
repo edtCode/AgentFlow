@@ -20,7 +20,13 @@ export const envSchema = z
     'Heartbeat must be less than half the lease',
   );
 export function config() {
-  deploymentMode();
+  if (
+    deploymentMode() === 'demo' &&
+    (!process.env.DEMO_ACCESS_KEY || process.env.DEMO_ACCESS_KEY.length < 32)
+  )
+    throw new Error(
+      'DEMO_ACCESS_KEY must contain at least 32 characters in demo mode',
+    );
   limits();
   return envSchema.parse(process.env);
 }
