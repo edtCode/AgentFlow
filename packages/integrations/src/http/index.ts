@@ -3,6 +3,7 @@ import http from 'node:http';
 import https from 'node:https';
 import ipaddr from 'ipaddr.js';
 import { z } from 'zod';
+import { isDemo } from '../../../shared/src/deployment.js';
 import { ExecutionError } from '../../../shared/src/errors.js';
 import { boundedJson, json, type Json } from '../../../shared/src/schemas.js';
 import type {
@@ -75,6 +76,7 @@ export async function destination(
   hosts: string[],
   signal?: AbortSignal,
 ) {
+  if (isDemo()) throw new ExecutionError('PERMANENT', 'DEMO_POLICY');
   if (
     url.protocol !== 'https:' ||
     url.username ||

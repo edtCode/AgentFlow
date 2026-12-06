@@ -27,6 +27,7 @@ import { ancestors, graph } from './graph/index.js';
 import { resolve } from './context/variables.js';
 import { expireApproval, suspendForApproval } from './approvals.js';
 import { traceparent } from '../../shared/src/telemetry.js';
+import { demoNodeAllowed, isDemo } from '../../shared/src/deployment.js';
 export interface EngineOptions {
   leaseMs: number;
 }
@@ -75,12 +76,40 @@ export class Engine {
         throw new AppError(409, 'IDEMPOTENCY_CONFLICT');
       return { id: previous[0].run_id, duplicate: true };
     }
+    if (isDemo()) {
+      const members = await tx.workspaceMember.findMany({
+        where: { workspaceId: v.workspace_id },
+        select: { userId: true, role: true },
+      });
+      if (members.length !== 1 || members[0]!.role !== 'OWNER')
+        throw new AppError(403, 'DEMO_WORKSPACE_MEMBERSHIP');
+      const owner = members[0]!.userId;
+      await tx.$queryRaw`SELECT id FROM users WHERE id=${owner}::uuid FOR UPDATE`;
+      if ((await tx.workspaceMember.count({ where: { userId: owner } })) !== 1)
+        throw new AppError(403, 'DEMO_WORKSPACE_MEMBERSHIP');
+      if (
+        v.definition.nodes.length > 15 ||
+        v.definition.settings.timeoutMs > 3600000 ||
+        v.definition.nodes.some(
+          (n) => n.retry.maxAttempts > 3 || !demoNodeAllowed(n.type, n.config),
+        )
+      )
+        throw new AppError(403, 'DEMO_POLICY');
+      const daily = await one<{ count: bigint }>(
+        tx,
+        Prisma.sql`SELECT count(*) FROM workflow_runs WHERE workspace_id=${v.workspace_id}::uuid AND created_at >= date_trunc('day', clock_timestamp(), 'UTC')`,
+      );
+      if (Number(daily.count) >= 20)
+        throw new AppError(429, 'DEMO_DAILY_RUN_LIMIT');
+    }
     const count = await one<{ count: bigint }>(
       tx,
       Prisma.sql`SELECT count(*) FROM workflow_runs WHERE workspace_id=${v.workspace_id}::uuid AND status IN ('QUEUED','RUNNING','WAITING')`,
     );
     if (Number(count.count) >= workspace.max_runs)
       throw new AppError(429, 'WORKSPACE_RUN_LIMIT');
+    if (isDemo() && Number(count.count) >= 1)
+      throw new AppError(429, 'DEMO_CONCURRENT_RUN_LIMIT');
     const id = randomUUID();
     await tx.$executeRaw`INSERT INTO workflow_runs(id,workspace_id,workflow_id,version_id,parent_run_id,status,input,deadline,traceparent)
       VALUES (${id}::uuid,${v.workspace_id}::uuid,${v.workflow_id}::uuid,${versionId}::uuid,${parentRunId ?? null}::uuid,'QUEUED',${JSON.stringify(input)}::jsonb,now()+${v.definition.settings.timeoutMs}*interval '1 millisecond',${traceparent()})`;
@@ -183,6 +212,8 @@ export class Engine {
       ),
     };
     const config = resolve(definition.config, scope);
+    if (isDemo() && !demoNodeAllowed(definition.type, config))
+      throw new ExecutionError('PERMANENT', 'DEMO_POLICY');
     const executor = this.registry.get(definition.type);
     const ctx: ExecutionContext = {
       workspaceId: run.workspace_id,

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isDemo } from '../../../shared/src/deployment.js';
 import {
   resolveCredential,
   credentialReference,
@@ -20,6 +21,7 @@ export async function integrationCredential<
   reference: z.output<typeof credentialReference>,
   kind: K,
 ) {
+  if (isDemo()) throw new ExecutionError('PERMANENT', 'DEMO_POLICY');
   return transaction(async (tx) => {
     await lockOwnedExecution(tx, ctx);
     return resolveCredential(tx, ctx, reference, kind);

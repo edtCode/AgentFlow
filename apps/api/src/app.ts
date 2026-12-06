@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import { openapi } from './openapi.js';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { once } from 'node:events';
 import { ZodError } from 'zod';
 import { Prisma, db } from '../../../packages/database/src/index.js';
@@ -28,6 +28,7 @@ import { inSpan } from '../../../packages/shared/src/telemetry.js';
 import { addMetrics } from './metrics.js';
 import { configuredPrices } from '../../../packages/ai-engine/src/llm/index.js';
 import { capabilities } from '../../../packages/ai-engine/src/providers/index.js';
+import { isDemo } from '../../../packages/shared/src/deployment.js';
 export function createApp(
   engine = new Engine(
     createApplicationRegistry(
@@ -37,7 +38,27 @@ export function createApp(
 ) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', false);
   app.use(helmet(), cors({ origin: config().CORS_ORIGIN }));
+  if (isDemo()) {
+    const expected = createHash('sha256')
+      .update(process.env.DEMO_ACCESS_KEY!)
+      .digest();
+    app.use((req, res, next) => {
+      if (
+        req.method === 'OPTIONS' ||
+        (req.method === 'GET' &&
+          (req.path === '/health/live' || req.path === '/health/ready'))
+      )
+        return next();
+      const supplied = createHash('sha256')
+        .update(req.get('X-Demo-Key') ?? '')
+        .digest();
+      if (!timingSafeEqual(expected, supplied))
+        return res.status(403).json({ error: { code: 'DEMO_ACCESS_DENIED' } });
+      next();
+    });
+  }
   app.get('/openapi.json', (_req, res) => res.json(openapi));
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
   app.use((req, res, next) => {

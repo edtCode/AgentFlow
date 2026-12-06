@@ -1,0 +1,48 @@
+# Production security
+
+## Decision
+
+**Not suitable for unrestricted public use.** The owner reports the restricted portfolio demo is live on Vercel, Render and Neon. The demo access key protects direct API requests, but distributed rate limits, global account and storage quotas, recovery procedures and production-like abuse testing remain outstanding.
+
+## Threat model and modes
+
+Untrusted clients may send requests directly, forge forwarding headers, create and retry workflows, publish old drafts, trigger webhooks and schedules, and attempt to consume compute, storage or external services. Workspace RBAC and existing tenant checks remain in force; CORS does not authenticate clients.
+
+`AGENTFLOW_DEPLOYMENT_MODE` is server configuration, not client input. Set the same mode on API and every worker:
+
+| Mode      | Behavior                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `local`   | Existing development behavior and open registration. Default when `NODE_ENV` is not `production`; forbidden when it is `production`. Never expose local mode to untrusted users.                                                                                                                                                                       |
+| `private` | Production default. Public registration disabled. Provision accounts with the controlled command in the deployment guide. Existing workspace RBAC and integration policy continue to apply; this mode alone is not an access boundary or abuse control.                                                                                                |
+| `demo`    | Registration disabled, individually provisioned accounts, fixed demo limits and mock-only node policy. No shared admin account. Existing non-demo workspace memberships are rejected at run admission unless there is exactly one owner with exactly one workspace membership. Use a fresh isolated database; do not repurpose production tenant data. |
+
+There is no public self-signup mode or invitation workflow. Account creation is an operator action; protect the provisioning job and its database access and secrets. The API and worker must not run different modes. This is an operational requirement, not centrally enforced across processes.
+
+## Demo limits and capabilities
+
+- A user may create one workspace; membership changes and capacity changes are denied. Workspace creation locks the user row before checking. Existing memberships are checked again at execution admission.
+- A workspace may create five workflows, including archived ones. Creation locks the workspace. Drafts, publication and execution reject graphs over 15 nodes, a one-hour workflow timeout, more than three attempts, and unsafe nodes. One hour is retained because the flagship approval workflows use it; the proposed 60 seconds is too short for human approval. Other existing `MAX_*` configuration limits still apply. Demo limits are fixed in code rather than configurable.
+- A workspace admits at most 20 new runs per UTC day and one queued, running or waiting run, under the existing workspace transaction lock. For a fresh single-owner demo workspace this is also the user's run allowance. Idempotent replays do not count twice. Manual execution, new retries, webhook deliveries, scheduled runs and knowledge ingestion use the shared admission path; automatic node retries stay within the original run. A capacity-limited schedule remains due. Existing node-level concurrency limits remain separate.
+- Two knowledge bases per workspace and five documents per base are checked under the workspace lock. Existing per-document source limit is 184,320 bytes, so newly created source files are bounded to 1,843,200 bytes per workspace at once. This is not a bound on derived chunks, workflow records, event history, deleted/recreated data, or database-wide storage.
+- Demo only allows listed safe node types and explicitly mock AI and integrations. Configuration is checked at draft submission, publication, stored-version admission and resolved node execution. Real LLM generation and embeddings, outbound HTTP and integration credentials are additionally denied at execution boundaries. Agent HTTP and real GitHub bindings are denied. Mock GitHub, email and external PostgreSQL remain available; approval semantics are unchanged. Unknown node types fail closed. The four shipped flagship definitions pass graph validation in demo mode.
+- A demo user cannot create or update credentials, but may delete/revoke them. No real-provider spending should be possible through the guarded paths; provider-side billing limits, network egress controls and adversarial testing remain necessary defense in depth. Users can still edit AI budget settings, but real LLM and embedding execution is independently blocked in demo mode.
+
+These limits do not cap total provisioned accounts, total retained records/events, total database growth, unauthenticated request load or total CPU over time. They do not replace global, durable, server-side quotas. No public signup abuse control has been implemented because restricted modes do not offer public signup.
+
+## Proxy, origin and hosting
+
+Express explicitly sets `trust proxy` to false. Forwarded headers cannot select the application rate-limit key, but behind a proxy all clients can share one key and the library emits an unexpected-forwarding warning. The in-memory limiters are per process and do not provide distributed or global protection. Do not enable blanket proxy trust. Configure a verified proxy CIDR/identity scheme and distributed edge rate limits before public access; test spoofed chains and direct connections with the actual provider.
+
+In demo mode, Render-origin requests pass through the server-side `X-Demo-Key` gate before login, API routes and documentation; direct requests cannot bypass the gate. The key is supplied manually at sign-in, retained in browser memory, and transmitted over HTTPS with API and authenticated SSE requests. The server hashes the provided and configured keys and compares digests with `timingSafeEqual`. Missing or short server keys prevent demo startup. CORS preflight and the two minimal health endpoints bypass the gate. Registration is disabled, and bearer authentication and workspace roles remain required after the gate. Share the key separately and rotate it if exposed; the gate is shared and does not replace per-user identity, rate limits or network controls.
+
+Vercel serves the frontend; Render runs the API and worker in one supervised container; Neon stores execution state. CORS limits browser origins but does not authenticate callers. The API's direct URL remains publicly reachable and protected by the same key. Preserve streaming, authorization and the demo header across the actual HTTPS path.
+
+## Verification and image
+
+- Targeted security unit tests cover mode defaults, mock-only node checks, outbound denial and validation of the shipped mock templates.
+- Disposable PostgreSQL integration tests cover disabled registration, unauthenticated and cross-workspace access, concurrent workspace/workflow/run admission, daily limits including retry, webhook and scheduled admission, mock knowledge-base/document quotas, spoofed forwarding headers and rejection of unsafe previously published versions. The forwarding test produces the rate-limit library's warning because trust proxy is intentionally false.
+- Typecheck and targeted lint passed. The existing mock backend integration test for all three flagship examples passed (one test, nine skipped). The full Playwright attempt did not complete: its first startup missed API readiness before any tests ran; a retry started six tests, with one failed and two passed before the runner's 480-second timeout. The failed scenario's saved snapshot showed an API connection error; the runner timed out before producing a complete failure report. The cause is unconfirmed, and the remaining browser scenarios were not verified in this run.
+- The multi-stage Docker image uses a non-root user, excludes `.env*`, `.git`, `.aws`, `.codex` and `.agents`, and retains the Prisma migration CLI. It includes development dependencies. No image vulnerability scan was performed. A local 512 MiB combined-container smoke against disposable PostgreSQL passed readiness, direct denial, login, mock execution, SSE and shutdown; memory sampled at 87.57 MiB. This is not a load test.
+- The timed-out runner's disposable database container was removed. An orphaned task-owned Vite preview and its esbuild child were identified and stopped; unrelated development services were preserved.
+
+The owner reports the hosted deployment was live-tested; the exact live checks and provider configuration were not independently audited here. Continue to verify TLS, proxy identity, SSE behavior, backups and restore, and concurrent abuse limits before expanding access. Mock-only acceptance does not prove provider availability or production safety.

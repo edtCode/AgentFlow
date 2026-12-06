@@ -11,6 +11,7 @@ import { AppError } from '../../../packages/shared/src/errors.js';
 import { uuid } from '../../../packages/shared/src/schemas.js';
 import { membership } from './auth/index.js';
 import { pagination } from './middleware/pagination.js';
+import { isDemo } from '../../../packages/shared/src/deployment.js';
 
 const collection = '/workspaces/:workspaceId/credentials';
 const resource = `${collection}/:credentialId`;
@@ -73,6 +74,8 @@ export function credentialRouter() {
           ? `${resource}/revoke`
           : resource;
     r[method](route, async (req, res) => {
+      if (isDemo() && (operation === 'create' || operation === 'update'))
+        throw new AppError(403, 'DEMO_POLICY');
       const workspaceId = uuid.parse(req.params.workspaceId);
       const id =
         operation === 'create'

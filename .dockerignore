@@ -1,6 +1,10 @@
 node_modules
 dist
 .env
+.env.*
+.aws
+.codex
+.agents
 coverage
 .git
 apps/web/node_modules

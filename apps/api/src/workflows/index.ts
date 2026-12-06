@@ -19,6 +19,10 @@ import { validateWorkflow } from '../../../../packages/workflow-engine/src/graph
 import type { Engine } from '../../../../packages/workflow-engine/src/index.js';
 import { membership } from '../auth/index.js';
 import { pagination } from '../middleware/pagination.js';
+import {
+  demoNodeAllowed,
+  isDemo,
+} from '../../../../packages/shared/src/deployment.js';
 export { pagination };
 export interface WorkflowRow {
   id: string;
@@ -48,6 +52,19 @@ export function idempotency(req: Request) {
     .parse(req.get('Idempotency-Key') ?? randomUUID());
 }
 export function workflowRouter(engine: Engine) {
+  function demoDraft(draft: Workflow) {
+    if (
+      isDemo() &&
+      (draft.nodes.length > 15 ||
+        draft.settings.timeoutMs > 3600000 ||
+        draft.nodes.some(
+          (node) =>
+            node.retry.maxAttempts > 3 ||
+            !demoNodeAllowed(node.type, node.config),
+        ))
+    )
+      throw new AppError(403, 'DEMO_POLICY');
+  }
   function validate(raw: unknown) {
     try {
       return validateWorkflow(raw, engine.registry);
@@ -59,11 +76,20 @@ export function workflowRouter(engine: Engine) {
   r.post('/workspaces/:workspaceId/workflows', async (req, res) => {
     const workspace = uuid.parse(req.params.workspaceId),
       draft = workflowSchema.parse(req.body);
-    await membership(db, workspace, String(res.locals.userId), 'MEMBER');
-    const row = await one<WorkflowRow>(
-      db,
-      Prisma.sql`INSERT INTO workflows(workspace_id,name,draft) VALUES (${workspace}::uuid,${draft.name},${JSON.stringify(draft)}::jsonb) RETURNING *`,
-    );
+    demoDraft(draft);
+    const row = await transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM workspaces WHERE id=${workspace}::uuid FOR UPDATE`;
+      await membership(tx, workspace, String(res.locals.userId), 'MEMBER');
+      if (
+        isDemo() &&
+        (await tx.workflow.count({ where: { workspaceId: workspace } })) >= 5
+      )
+        throw new AppError(429, 'DEMO_WORKFLOW_LIMIT');
+      return one<WorkflowRow>(
+        tx,
+        Prisma.sql`INSERT INTO workflows(workspace_id,name,draft) VALUES (${workspace}::uuid,${draft.name},${JSON.stringify(draft)}::jsonb) RETURNING *`,
+      );
+    });
     res.status(201).json(row);
   });
   r.get('/workspaces/:workspaceId/workflows', async (req, res) => {
@@ -88,6 +114,7 @@ export function workflowRouter(engine: Engine) {
   );
   r.put('/workflows/:workflowId', async (req, res) => {
     const draft = workflowSchema.parse(req.body);
+    demoDraft(draft);
     await transaction(async (tx) => {
       const w = await authorizedWorkflow(
         String(req.params.workflowId),

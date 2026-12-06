@@ -5,6 +5,7 @@ import {
   type Json,
 } from '../../../shared/src/schemas.js';
 import { limits } from '../../../shared/src/limits.js';
+import { demoNodeAllowed, isDemo } from '../../../shared/src/deployment.js';
 import { path } from '../context/variables.js';
 
 export function graph(w: Workflow) {
@@ -76,6 +77,13 @@ export function validateWorkflow(
   const w = workflowSchema.parse(raw);
   const cap = limits();
   if (
+    isDemo() &&
+    (w.nodes.length > 15 ||
+      w.settings.timeoutMs > 3600000 ||
+      w.nodes.some((n) => n.retry.maxAttempts > 3))
+  )
+    throw new Error('Workflow exceeds demo limits');
+  if (
     w.nodes.length > cap.MAX_GRAPH_NODES ||
     w.edges.length > cap.MAX_GRAPH_EDGES ||
     w.settings.timeoutMs > cap.MAX_WORKFLOW_MS ||
@@ -105,6 +113,8 @@ export function validateWorkflow(
       throw new Error('Invalid output port');
   }
   for (const n of w.nodes) {
+    if (isDemo() && !demoNodeAllowed(n.type, n.config))
+      throw new Error('Node is not allowed in demo mode');
     registry.validate(n.type, n.config);
     const allowed = ancestors(w, n.id);
     const pending: Json[] = [n.config];

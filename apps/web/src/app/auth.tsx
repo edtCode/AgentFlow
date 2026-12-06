@@ -5,12 +5,13 @@ import { useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { Button, Problem } from '../components/ui';
-import { api, auth } from '../lib/api';
+import { api, auth, setDemoKey } from '../lib/api';
 import { Brand, ThemeSelect } from './workspace';
 
 export default function SignIn({ register = false }: { register?: boolean }) {
   const navigate = useNavigate();
   const [error, setError] = useState<unknown>();
+  const [accessKey, setAccessKey] = useState('');
   const schema = z.object({
     email: z.email(),
     password: z
@@ -25,6 +26,7 @@ export default function SignIn({ register = false }: { register?: boolean }) {
   const submit = form.handleSubmit(async (body) => {
     setError(null);
     try {
+      setDemoKey(accessKey);
       const tokens = register
         ? await api('/api/v1/auth/register', 'post', { body, public: true })
         : await api('/api/v1/auth/login', 'post', { body, public: true });
@@ -58,6 +60,15 @@ export default function SignIn({ register = false }: { register?: boolean }) {
             : 'Open your workflows, runs and workspace settings.'}
         </p>
         <form className="form panel" onSubmit={submit} noValidate>
+          <label>
+            Demo access key (if provided)
+            <input
+              type="password"
+              autoComplete="off"
+              value={accessKey}
+              onChange={(event) => setAccessKey(event.target.value)}
+            />
+          </label>
           <label>
             Email
             <input

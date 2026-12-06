@@ -101,6 +101,10 @@ export async function normalizeError(response: Response) {
 
 type Session = Schema<'Tokens'>;
 let session: Session | null = null;
+let demoKey = '';
+export function setDemoKey(value: string) {
+  demoKey = value;
+}
 let generation = 0;
 let controller = new AbortController();
 let rotation: Promise<void> | undefined;
@@ -125,8 +129,11 @@ export const auth = {
 
 async function request(url: string, options: RequestInit) {
   try {
+    const headers = new Headers(options.headers);
+    if (demoKey) headers.set('X-Demo-Key', demoKey);
     return await fetch(url, {
       ...options,
+      headers,
       redirect: 'error',
       cache: 'no-store',
     });

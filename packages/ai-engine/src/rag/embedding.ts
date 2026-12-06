@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { isDemo } from '../../../shared/src/deployment.js';
 import {
   resolveCredential,
   credentialReference,
@@ -58,6 +59,8 @@ export async function embed(
   invocation: string,
   document?: { id: string; version: number },
 ) {
+  if (isDemo() && config.provider !== 'mock')
+    throw new ExecutionError('PERMANENT', 'DEMO_POLICY');
   if (
     !input.length ||
     input.length > 32 ||
