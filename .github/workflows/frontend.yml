@@ -1,8 +1,8 @@
-name: Frontend verification
+﻿name: Frontend verification
 on: [push, pull_request]
 jobs:
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -28,3 +28,4 @@ jobs:
         with:
           name: playwright-results
           path: apps/web/test-results/
+
